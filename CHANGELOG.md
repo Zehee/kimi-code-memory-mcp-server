@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **reviews**: update v0.6.0 source review and repro scripts ([d111568](https://github.com/Zehee/kimi-code-memory-mcp-server/commit/d1115685b3c78b573ff9f213d3e535fe5d7125c7))
+
 ### Fixed
+- **index**: render memoryIndexTree as an indented Markdown list ([fe92e47](https://github.com/Zehee/kimi-code-memory-mcp-server/commit/fe92e470f52bced71edaf9e62898a0d9ca0912e2))
+- **mcp**: complete handshake before startup recovery ([3b10a90](https://github.com/Zehee/kimi-code-memory-mcp-server/commit/3b10a9092eb8e15febfcf9ec5ff4cb49190010a1))
+- address v0.6.0 source-review findings ([ed4d6cc](https://github.com/Zehee/kimi-code-memory-mcp-server/commit/ed4d6cc0fd0e89ee5690c32e5a11ecafbb0b6b32))
 - build before integration tests in release gates ([727ec4c](https://github.com/Zehee/kimi-code-memory-mcp-server/commit/727ec4c99ef31fe4413b4c04a81aec52e646bbb7))
 
 ## [0.6.0] - 2026-11-23
