@@ -518,6 +518,82 @@ async function testRollbackRestoresReplacedSkill(): Promise<void> {
   assert.deepStrictEqual(leftovers, [], 'no staging directory must be left behind');
 }
 
+async function testRollbackKeepsPostInstallAgentEdits(): Promise<void> {
+  const home = makeHome();
+  const agentsPath = path.join(home, 'AGENTS.md');
+  write(agentsPath, USER_AGENTS);
+
+  // First install: the manifest now owns AGENTS.md with a backup of the
+  // pre-install snapshot.
+  await runSetup({ kimiCodeHome: home });
+
+  // The user edits the file after the install (outside the injected block).
+  const withEdits = `${read(agentsPath)}\nMy custom note that must survive.\n`;
+  write(agentsPath, withEdits);
+
+  // A reinstall fails midway, after AGENTS.md was already rewritten.
+  let failed = false;
+  try {
+    await runSetup({
+      kimiCodeHome: home,
+      force: true,
+      fault: (op) => {
+        if (op === 'write:skill') throw new Error('injected failure');
+      },
+    });
+  } catch {
+    failed = true;
+  }
+  assert(failed, 'the injected failure must abort the install');
+
+  const restored = read(agentsPath);
+  assert(
+    restored.includes('My custom note that must survive.'),
+    'the rollback must restore the pre-run state, not the first-install snapshot (U-21)',
+  );
+  assert(restored.includes(INJECT_START), 'the injected block must be present after the rollback');
+}
+
+async function testRollbackKeepsUnrelatedMcpEdits(): Promise<void> {
+  const home = makeHome();
+  const mcpPath = path.join(home, 'mcp.json');
+  write(mcpPath, USER_MCP);
+
+  await runSetup({ kimiCodeHome: home });
+
+  // The user adds another server entry; the kimi-memory entry stays untouched,
+  // so this run rewrites the file with identical bytes for our entry.
+  const config = JSON.parse(read(mcpPath)) as {
+    mcpServers: Record<string, unknown>;
+  };
+  config.mcpServers['user-added'] = { command: 'user-server', args: [], enabled: true };
+  write(mcpPath, `${JSON.stringify(config, null, 2)}\n`);
+
+  let failed = false;
+  try {
+    await runSetup({
+      kimiCodeHome: home,
+      force: true,
+      fault: (op) => {
+        if (op === 'write:manifest') throw new Error('injected failure');
+      },
+    });
+  } catch {
+    failed = true;
+  }
+  assert(failed, 'the injected failure must abort the install');
+
+  const restored = JSON.parse(read(mcpPath)) as {
+    mcpServers: Record<string, unknown>;
+  };
+  assert(
+    'user-added' in restored.mcpServers,
+    'edits outside the managed entry must survive the rollback (U-21)',
+  );
+  assert('other' in restored.mcpServers, 'the original user entry must survive');
+  assert('kimi-memory' in restored.mcpServers, 'the managed entry must be present after the rollback');
+}
+
 async function testWorkspaceScope(): Promise<void> {
   const home = makeHome();
   const workspace = makeHome();
@@ -601,6 +677,8 @@ const suites: Array<{ name: string; run: () => Promise<void> }> = [
   { name: 'setup/rollback-restores-missing-files', run: testRollbackRestoresMissingFiles },
   { name: 'setup/rollback-when-manifest-fails', run: testRollbackWhenManifestFails },
   { name: 'setup/rollback-restores-replaced-skill', run: testRollbackRestoresReplacedSkill },
+  { name: 'setup/rollback-keeps-post-install-agent-edits', run: testRollbackKeepsPostInstallAgentEdits },
+  { name: 'setup/rollback-keeps-unrelated-mcp-edits', run: testRollbackKeepsUnrelatedMcpEdits },
   { name: 'setup/workspace-scope', run: testWorkspaceScope },
   { name: 'setup/no-secrets-in-output', run: testNoSecretsInLogOutput },
   { name: 'setup/undo-without-manifest', run: testUndoWithoutManifest },

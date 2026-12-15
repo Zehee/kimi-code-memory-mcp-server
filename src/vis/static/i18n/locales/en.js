@@ -37,6 +37,7 @@ export const en = {
   'essence.empty': 'No essence yet. Click Edit to write one.',
   'essence.saved': 'Essence saved.',
   'essence.conflict': 'Save conflict: the essence changed elsewhere. Reload the latest revision before saving again.',
+  'memories.conflict': 'Save conflict: this memory changed elsewhere. Reload it and re-apply your edit.',
 
   // ---- stats ----
   'stats.loading': 'Loading stats…',

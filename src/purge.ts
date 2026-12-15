@@ -20,6 +20,8 @@ export interface PurgeCategoryReport {
   path: string;
   /** Number of files removed inside it. */
   removed: number;
+  /** Entries that could not be removed (locked files, permissions). */
+  failed: Array<{ path: string; reason: string }>;
 }
 
 export interface PurgeReport {
@@ -27,22 +29,35 @@ export interface PurgeReport {
   removed: PurgeCategoryReport[];
   /** Host-owned data that was NOT touched. */
   kept: Array<{ category: string; path: string; note?: string }>;
+  /** Files that could not be removed, aggregated across categories (U-26). */
+  failures: Array<{ path: string; reason: string }>;
   /** Number of original session wires found for this workspace (not deleted). */
   hostWireSessions: number;
   /** Where the host wires live, when discoverable. */
   hostWireRoot: string | null;
 }
 
-/** Empty a directory's contents without removing the directory itself. */
-function clearDirectory(dir: string): number {
-  if (!fs.existsSync(dir)) return 0;
+/**
+ * Empty a directory's contents without removing the directory itself.
+ *
+ * Per-entry errors are collected instead of aborting mid-way: one locked file
+ * (antivirus, an open handle) must not leave the report unable to say what
+ * was and was not removed (U-26).
+ */
+function clearDirectory(dir: string): { removed: number; failed: Array<{ path: string; reason: string }> } {
+  if (!fs.existsSync(dir)) return { removed: 0, failed: [] };
   let removed = 0;
+  const failed: Array<{ path: string; reason: string }> = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const fullPath = path.join(dir, entry.name);
-    fs.rmSync(fullPath, { recursive: true, force: true });
-    removed++;
+    try {
+      fs.rmSync(fullPath, { recursive: true, force: true });
+      removed++;
+    } catch (err) {
+      failed.push({ path: fullPath, reason: err instanceof Error ? err.message : String(err) });
+    }
   }
-  return removed;
+  return { removed, failed };
 }
 
 /** Resolve the sessions root for reporting, or null when unavailable. */
@@ -101,6 +116,7 @@ export function purgeDerivedData(
   }
 
   const removed: PurgeCategoryReport[] = [];
+  const failures: Array<{ path: string; reason: string }> = [];
 
   const categories: Array<{ category: string; dir: string }> = [
     { category: 'themes', dir: path.join(storeRoot, 'themes') },
@@ -113,8 +129,9 @@ export function purgeDerivedData(
   ];
 
   for (const { category, dir } of categories) {
-    const count = clearDirectory(dir);
-    removed.push({ category, path: dir, removed: count });
+    const result = clearDirectory(dir);
+    removed.push({ category, path: dir, removed: result.removed, failed: result.failed });
+    failures.push(...result.failed);
   }
 
   // Best-effort accounting of the host-owned wires. The store directory
@@ -135,7 +152,12 @@ export function purgeDerivedData(
     { category: 'notes', path: path.join(storeRoot, 'notes') },
     { category: 'essence', path: path.join(storeRoot, 'essence', 'essence.md') },
     { category: 'index', path: path.join(storeRoot, 'index.json') },
+    {
+      category: 'backup snapshots',
+      path: path.join(storeRoot, 'backups'),
+      note: 'kept — restore points are a safety net; delete manually if you no longer need them',
+    },
   ];
 
-  return { storeRoot, removed, kept, hostWireSessions, hostWireRoot };
+  return { storeRoot, removed, kept, failures, hostWireSessions, hostWireRoot };
 }

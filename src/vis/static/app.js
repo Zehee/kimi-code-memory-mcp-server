@@ -1260,7 +1260,13 @@ async function saveSelectedMemory() {
     };
     await loadMemories();
   } catch (err) {
-    setStatus(status, t('error.saveFailed', { err: err.message }), 'error');
+    // U-15: a 409 is an expected, recoverable conflict — show a friendly
+    // message instead of the raw "409: {json}" string.
+    setStatus(
+      status,
+      err.status === 409 ? t('memories.conflict') : t('error.saveFailed', { err: err.message }),
+      'error',
+    );
   }
 }
 

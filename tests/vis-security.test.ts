@@ -369,9 +369,28 @@ async function testMarkdownUrlWhitelist() {
   assert.strictEqual(markdown.sanitizeUrl('file:///etc/passwd'), null);
   assert.strictEqual(markdown.sanitizeUrl('//evil.example/path'), null);
 
+  // U-20: browsers strip leading/trailing C0 control characters and spaces
+  // during URL parsing, so a control-char prefix must not smuggle a scheme
+  // past the whitelist ("\u0001javascript:..." parses as "javascript:...").
+  assert.strictEqual(markdown.sanitizeUrl('\u0001javascript:alert(1)'), null);
+  assert.strictEqual(markdown.sanitizeUrl('\u0007javascript:alert(1)'), null);
+  assert.strictEqual(markdown.sanitizeUrl('\u001F javascript:alert(1)'), null);
+  assert.strictEqual(markdown.sanitizeUrl('javascript:alert(1)\u0000'), null);
+  // An embedded NUL breaks the scheme itself (WHATWG strips only tab/LF/CR
+  // inside a URL), so it stays a harmless relative link rather than null.
+  assert.strictEqual(markdown.sanitizeUrl('java\u0000script:alert(1)'), 'java\u0000script:alert(1)');
+  // A benign link behind a control-char prefix keeps working.
+  assert.strictEqual(markdown.sanitizeUrl('\u0001https://example.com/a'), 'https://example.com/a');
+
   const rendered = markdown.renderMarkdown('[click](javascript:alert(1))');
   assert(!rendered.includes('javascript:'), 'a javascript URL must not survive rendering');
   assert(!rendered.includes('<a href'), 'a blocked link must not become an anchor');
+
+  const renderedPrefixed = markdown.renderMarkdown('[click](\u0001javascript:alert(1))');
+  assert(
+    !renderedPrefixed.includes('<a href'),
+    'a control-char-prefixed javascript URL must not become an anchor (U-20)',
+  );
 
   const allowed = markdown.renderMarkdown('[ok](https://example.com/x)');
   assert(allowed.includes('href="https://example.com/x"'), 'allowed links keep their href');

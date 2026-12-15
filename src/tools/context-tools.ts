@@ -30,6 +30,7 @@ import {
   SEARCH_USER_MAX_LEN,
   SEARCH_AGENT_MAX_LEN,
   SEARCH_SNIPPET_MAX_LEN,
+  REFINES_PER_REQUEST_LIMIT,
 } from '../config.js';
 import {
   SearchViewRepository,
@@ -77,7 +78,17 @@ export async function buildWorkspaceContext(
   const previous = findPreviousSession();
   let recentContext = null;
   if (previous) {
-    const { turns, compactionSummaries } = await parseWireFile(previous.wire);
+    let turns: WireTurn[];
+    let compactionSummaries: Awaited<ReturnType<typeof parseWireFile>>['compactionSummaries'];
+    try {
+      ({ turns, compactionSummaries } = await parseWireFile(previous.wire));
+    } catch {
+      // An unreadable previous wire (e.g. the path is occupied by a
+      // directory) must not break the mandatory bootstrap (U-27): degrade to
+      // "no recent context".
+      turns = [];
+      compactionSummaries = [];
+    }
     const window = buildContextWindow(turns, overrides);
     recentContext = {
       sessionId: previous.sessionId,
@@ -103,7 +114,7 @@ export async function buildWorkspaceContext(
 }
 
 export function createContextTools(ctx: Ctx): ToolDefinition[] {
-  const { storeRoot, refinedManager, memoryStore } = ctx;
+  const { storeRoot, memoryStore } = ctx;
   const searchViews = new SearchViewRepository(storeRoot);
 
   interface Cluster {
@@ -333,7 +344,18 @@ export function createContextTools(ctx: Ctx): ToolDefinition[] {
 
     const limit = typeof args.limit === 'number' ? Math.max(1, Math.floor(args.limit)) : undefined;
 
-    const { turns } = await parseWireFile(session.wire);
+    let turns: WireTurn[];
+    try {
+      ({ turns } = await parseWireFile(session.wire));
+    } catch (err) {
+      // An unreadable wire (e.g. the path is occupied by a directory) is
+      // reported instead of throwing a raw EISDIR out of the tool (U-27).
+      const reason = err instanceof Error ? err.message : String(err);
+      return toolResult(
+        { error: `Failed to read the session wire: ${reason}`, rounds: [], hasMore: false },
+        true,
+      );
+    }
     const rounds = loadMoreRounds(turns, beforeTurnId, limit);
     const olderCount = turns.filter((t) => parseInt(t.turnId, 10) < beforeTurnId).length;
 
@@ -373,7 +395,7 @@ export function createContextTools(ctx: Ctx): ToolDefinition[] {
       cursor: args.cursor,
       dateFrom: args.date_from,
       dateTo: args.date_to,
-      refinedManager,
+      refinedManager: ctx.refinedManager,
       signal,
     };
     if (detail === 'full') {
@@ -421,6 +443,10 @@ export function createContextTools(ctx: Ctx): ToolDefinition[] {
     const skippedSessions: string[] = searchResult.skippedSessionIds
       ? [...searchResult.skippedSessionIds]
       : [];
+    // Per-request refinement budget (U-29): turns beyond the cap stay stale
+    // for the background indexer.
+    let refineQueued = 0;
+    let refineDeferred = 0;
     for (const [sessionId, sessionHits] of hitsBySession.entries()) {
       if (signal?.aborted) {
         // Cancelled: stop building clusters and skip the refinement pass
@@ -432,14 +458,22 @@ export function createContextTools(ctx: Ctx): ToolDefinition[] {
         skippedSessions.push(sessionId);
         continue;
       }
-      const { turns } = await parseWireFile(wirePath);
+      let turns: WireTurn[];
+      try {
+        ({ turns } = await parseWireFile(wirePath));
+      } catch {
+        // An unreadable wire must not kill the whole search: the session is
+        // skipped like any other scan problem (U-27).
+        skippedSessions.push(sessionId);
+        continue;
+      }
       const stats = fs.statSync(wirePath, { bigint: true });
       sourceBySession.set(sessionId, {
         size: Number(stats.size),
         mtimeNs: stats.mtimeNs.toString(),
       });
       const stateById = new Map(
-        refinedManager.listRefinedTurnStates(sessionId).map((state) => [state.turnId, state]),
+        ctx.refinedManager.listRefinedTurnStates(sessionId).map((state) => [state.turnId, state]),
       );
 
       const turnById = new Map(turns.map((t) => [parseInt(t.turnId, 10), t]));
@@ -474,8 +508,15 @@ export function createContextTools(ctx: Ctx): ToolDefinition[] {
           ) {
             continue;
           }
+          if (refineQueued >= REFINES_PER_REQUEST_LIMIT) {
+            // Per-request hard cap (U-29): beyond it the turn stays stale and
+            // the background indexer picks it up by the same staleness rule.
+            refineDeferred++;
+            continue;
+          }
           sessionToRefine.set(m.turnId, turn);
           clusterRefined++;
+          refineQueued++;
         }
         refinedCountByCluster.push(clusterRefined);
       }
@@ -501,11 +542,11 @@ export function createContextTools(ctx: Ctx): ToolDefinition[] {
       const source = sourceBySession.get(sessionId);
       if (!source) continue;
       const refinedTurns = Array.from(sessionToRefine.values()).map((turn) =>
-        refineWireTurn(refinedManager, turn, sessionId, source),
+        refineWireTurn(ctx.refinedManager, turn, sessionId, source),
       );
 
       if (refinedTurns.length > 0) {
-        await refinedManager.saveRefinedTurns(sessionId, refinedTurns);
+        await ctx.refinedManager.saveRefinedTurns(sessionId, refinedTurns);
         refinedCount += refinedTurns.length;
       }
     }
@@ -551,6 +592,7 @@ export function createContextTools(ctx: Ctx): ToolDefinition[] {
       nextCursor: searchResult.nextCursor,
       corruptRefinedRows: searchResult.corruptRefinedRows,
       refinedCount,
+      refineDeferred,
       clusterGapSeconds,
       maxClusterSize,
       skippedSessions,
@@ -565,6 +607,10 @@ export function createContextTools(ctx: Ctx): ToolDefinition[] {
         clusters: normalClusters,
       };
       const outputTruncated = trimOutputToBudget(normalResult, maxOutputChars);
+      // U-28: the budget trim pops matches off the array in place — report
+      // the number actually returned, not the pre-trim count, so a caller
+      // can detect the loss (together with the outputTruncated flag).
+      normalResult.returnedMatches = normalResult.matches.length;
       return toolResult({ ...normalResult, outputTruncated });
     }
 

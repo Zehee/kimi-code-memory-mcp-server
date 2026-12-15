@@ -37,6 +37,7 @@ export const zhCN = {
   'essence.empty': '还没有精要。点击“编辑”来撰写一份。',
   'essence.saved': '精要已保存。',
   'essence.conflict': '保存冲突：精要已在其他位置更新。请重新加载最新版本后再保存。',
+  'memories.conflict': '保存冲突：这条记忆已在其他位置更新。请重新加载后再次应用你的修改。',
 
   // ---- stats ----
   'stats.loading': '统计加载中…',

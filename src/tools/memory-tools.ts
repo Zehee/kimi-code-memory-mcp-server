@@ -80,6 +80,12 @@ export function createMemoryTools(ctx: Ctx): ToolDefinition[] {
       typeof args.expectedRevision === 'number' && Number.isFinite(args.expectedRevision)
         ? args.expectedRevision
         : undefined;
+    // Content-level CAS, matching the HTTP API: rejected together with
+    // expectedRevision when the stored body hash differs (U-23).
+    const expectedContentHash =
+      typeof args.expectedContentHash === 'string' && args.expectedContentHash.length > 0
+        ? args.expectedContentHash
+        : undefined;
     // Governance metadata: tri-state like tags.
     const sourceRefs = Array.isArray(args.sourceRefs)
       ? args.sourceRefs.filter((s): s is string => typeof s === 'string' && s.length > 0)
@@ -102,6 +108,7 @@ export function createMemoryTools(ctx: Ctx): ToolDefinition[] {
           async () => {
             const write = memoryStore.writeWithResult(folder, key, content, tags, {
               expectedRevision,
+              expectedContentHash,
               sourceRefs,
               supersedes,
               sensitivity,
@@ -363,21 +370,28 @@ export function createMemoryTools(ctx: Ctx): ToolDefinition[] {
     const visible = limit !== null ? items.slice(0, limit) : items;
 
     // Cheap freshness check: an external edit bumps the revision and the
-    // index is refreshed for the entries that are actually returned.
-    for (const item of visible) {
-      try {
-        const sync = memoryStore.syncIdentity(item.folder, item.key);
-        if (sync.identity) {
-          item.id = sync.identity.id;
-          item.revision = sync.identity.revision;
-          item.contentHash = sync.identity.contentHash;
-          if (sync.changed && sync.filePath) {
-            await indexDao.upsertEntry(sync.filePath);
+    // index is refreshed for the entries that are actually returned. The
+    // check persists identity backfills and index updates, so it writes to
+    // Markdown files and the index — hold the workspace lock so it cannot
+    // interleave with a concurrent writer (U-24).
+    if (visible.length > 0) {
+      await workspaceLock.withLock(WORKSPACE_LOCK_KEY, async () => {
+        for (const item of visible) {
+          try {
+            const sync = memoryStore.syncIdentity(item.folder, item.key);
+            if (sync.identity) {
+              item.id = sync.identity.id;
+              item.revision = sync.identity.revision;
+              item.contentHash = sync.identity.contentHash;
+              if (sync.changed && sync.filePath) {
+                await indexDao.upsertEntry(sync.filePath);
+              }
+            }
+          } catch {
+            /* listing must not fail because of one broken file */
           }
         }
-      } catch {
-        /* listing must not fail because of one broken file */
-      }
+      });
     }
 
     if (limit !== null) {
@@ -735,6 +749,11 @@ export function createMemoryTools(ctx: Ctx): ToolDefinition[] {
             type: 'number',
             description:
               'Optional optimistic concurrency check. The write is rejected when the stored revision differs.',
+          },
+          expectedContentHash: {
+            type: 'string',
+            description:
+              'Optional content-level optimistic concurrency check (the contentHash from the previous read/write). The write is rejected when the stored body hash differs.',
           },
           sourceRefs: {
             type: 'array',

@@ -1932,7 +1932,13 @@ const suites: Array<{ name: string; run: () => Promise<void> }> = [
       const searchesDir = path.join(storeRoot, 'searches');
       const searchFilesLeft = fs.existsSync(searchesDir) ? fs.readdirSync(searchesDir).length : 0;
       assert.strictEqual(searchFilesLeft, 0, 'search views are gone');
-      assert.strictEqual(report.kept.length, 4, 'the report lists the kept authority data');
+      assert.strictEqual(report.kept.length, 5, 'the report lists the kept authority data');
+      // U-26: the backup snapshots are derived data too, but they are the
+      // user's restore points — the purge reports them as kept instead of
+      // deleting them silently.
+      const keptBackups = report.kept.find((entry) => entry.category === 'backup snapshots');
+      assert(keptBackups && keptBackups.note, 'the kept backups entry must carry an explanatory note');
+      assert.strictEqual(report.failures.length, 0, 'a clean purge reports no failures');
 
       // A live workspace lock must refuse the purge.
       const lockRoot = workspaceLockRoot(storeRoot);

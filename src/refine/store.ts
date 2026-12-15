@@ -68,8 +68,21 @@ export class RefinedStore {
     this.dbPath = path.join(refinedRoot, 'refined.sqlite');
     fs.mkdirSync(refinedRoot, { recursive: true });
     this.db = new DatabaseSync(this.dbPath);
-    this.configureConnection();
-    this.initDb();
+    try {
+      this.configureConnection();
+      this.initDb();
+    } catch (err) {
+      // Release the handle before the error escapes: without an explicit
+      // close the garbage-collected handle lingers open, and on Windows an
+      // open handle blocks the rename a caller-side quarantine needs to move
+      // the corrupt files aside.
+      try {
+        this.db.close();
+      } catch {
+        /* the handle may already be closed */
+      }
+      throw err;
+    }
   }
 
   private configureConnection(): void {

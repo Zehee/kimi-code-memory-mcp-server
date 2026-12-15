@@ -94,3 +94,11 @@ export const SEARCH_USER_MAX_LEN = 200;
 
 /** search_context normal 模式匹配项 agent 文本最大长度。 */
 export const SEARCH_AGENT_MAX_LEN = 400;
+
+/**
+ * search_context 单次请求的精炼硬上限（U-29）。
+ *
+ * 超出部分保持 stale，交给后台索引器按同一 staleness 规则补齐——没有这个
+ * 上限时，一次请求可以对数百 turn 触发精炼写入（并与 U-07 的写锁停顿叠加）。
+ */
+export const REFINES_PER_REQUEST_LIMIT = 200;

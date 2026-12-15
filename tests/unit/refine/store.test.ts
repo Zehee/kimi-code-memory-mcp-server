@@ -9,6 +9,7 @@ import os from 'os';
 import path from 'path';
 import { DatabaseSync } from 'node:sqlite';
 import { RefinedStore } from '../../../src/refine/store.js';
+import { RefinedManager } from '../../../src/refined-manager.js';
 import { RefinedCorruptRowError } from '../../../src/refine/adapter.js';
 import { REFINED_SCHEMA_VERSION, SQLITE_BUSY_TIMEOUT_MS } from '../../../src/refine/constants.js';
 import type { RefinedTurn } from '../../../src/refine/types.js';
@@ -264,6 +265,48 @@ export default async function runTests(): Promise<void> {
 
     store.close();
     fs.rmSync(root, { recursive: true, force: true });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* U-22: a corrupt refined.sqlite is quarantined and rebuilt        */
+  /* ---------------------------------------------------------------- */
+  {
+    const root = tempRoot();
+    const dbFile = path.join(root, 'refined.sqlite');
+    fs.writeFileSync(dbFile, Buffer.from('NOT A SQLITE DATABASE '.repeat(8), 'utf8'));
+
+    const manager = new RefinedManager(root);
+    assert.strictEqual(manager.getSchemaVersion(), REFINED_SCHEMA_VERSION, 'the rebuilt store is current');
+    assert.strictEqual(
+      fs.existsSync(dbFile) && fs.readFileSync(dbFile, 'utf8').startsWith('NOT A SQLITE'),
+      false,
+      'the corrupt file is gone from its original path',
+    );
+    const quarantined = fs.readdirSync(root).filter((name) => name.startsWith('refined.sqlite.corrupt-'));
+    assert.strictEqual(quarantined.length, 1, 'exactly one quarantined copy is kept for inspection');
+    assert.strictEqual(
+      fs.readFileSync(path.join(root, quarantined[0]), 'utf8').startsWith('NOT A SQLITE'),
+      true,
+      'the quarantined copy holds the original corrupt bytes',
+    );
+    await manager.saveRefinedTurns('s1', [makeTurn('s1', 0, 'works after rebuild')]);
+    assert.strictEqual(manager.loadRefinedTurns('s1').length, 1, 'the rebuilt store is usable');
+    manager.close();
+
+    // A zero-byte file is a valid empty database and must not be quarantined.
+    const intactRoot = tempRoot();
+    fs.writeFileSync(path.join(intactRoot, 'refined.sqlite'), Buffer.alloc(0));
+    const intact = new RefinedManager(intactRoot);
+    assert.strictEqual(intact.getSchemaVersion(), REFINED_SCHEMA_VERSION);
+    assert.strictEqual(
+      fs.readdirSync(intactRoot).filter((name) => name.includes('.corrupt-')).length,
+      0,
+      'an empty database file must not be treated as corrupt',
+    );
+    intact.close();
+
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(intactRoot, { recursive: true, force: true });
   }
 }
 

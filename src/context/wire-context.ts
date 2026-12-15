@@ -938,7 +938,14 @@ export async function searchWireContext(
     }
     bytesScanned += size;
 
-    const { turns } = await parseWireFile(session.wire);
+    let turns: WireTurn[] = [];
+    try {
+      ({ turns } = await parseWireFile(session.wire));
+    } catch {
+      // An unreadable wire (e.g. the path is occupied by a directory) must
+      // degrade to "no turns in this session" instead of killing the whole
+      // search (U-27).
+    }
     const turnIds = new Set<number>();
     for (const turn of turns) {
       const turnId = parseInt(turn.turnId, 10);
@@ -1087,7 +1094,14 @@ export async function loadTurnContext(references: TurnReference[], options: Load
       continue;
     }
 
-    const { turns } = await parseWireFile(wire);
+    let turns: WireTurn[] = [];
+    try {
+      ({ turns } = await parseWireFile(wire));
+    } catch {
+      // An unreadable wire (e.g. the path is occupied by a directory) must
+      // not kill the whole call: every requested turn degrades to notFound
+      // instead (U-27).
+    }
     const turnMap = new Map(turns.map((t) => [parseInt(t.turnId, 10), t]));
 
     for (const turnId of turnIds) {

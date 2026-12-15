@@ -6,6 +6,8 @@
  * concerns such as the write mutex.
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
 import { Mutex } from './utils/mutex.js';
 import { getRedactionPatterns, redactValue } from './utils/redaction.js';
 import { metrics } from './utils/metrics.js';
@@ -62,6 +64,34 @@ function isBusyError(err: unknown): boolean {
     (err instanceof Error && err.name === 'RefinedStoreBusyError');
 }
 
+/**
+ * Move an unopenable refined store aside so it can be rebuilt from scratch.
+ *
+ * The refined database is derived data (a purge rebuilds it), so a corrupt
+ * file must never stop the whole server from starting: the files are renamed
+ * with a `.corrupt-<timestamp>` suffix and kept on disk for inspection.
+ * Returns the base names that were moved; an empty array means nothing could
+ * be moved (locked file, unwritable directory) and the caller should surface
+ * the original error instead of retrying.
+ */
+function quarantineRefinedFiles(refinedRoot: string): string[] {
+  const moved: string[] = [];
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  for (const suffix of ['', '-wal', '-shm']) {
+    const name = `refined.sqlite${suffix}`;
+    const file = path.join(refinedRoot, name);
+    try {
+      if (!fs.existsSync(file)) continue;
+      fs.renameSync(file, `${file}.corrupt-${stamp}`);
+      moved.push(name);
+    } catch {
+      // A locked leftover must not block the rebuild attempt; if the store
+      // still cannot open afterwards, the caller rethrows the original error.
+    }
+  }
+  return moved;
+}
+
 export class RefinedManager {
   refinedRoot: string;
   private store: RefinedStore;
@@ -69,8 +99,25 @@ export class RefinedManager {
 
   constructor(refinedRoot: string) {
     this.refinedRoot = refinedRoot;
-    this.store = new RefinedStore(refinedRoot);
     this.mutex = new Mutex();
+    let store: RefinedStore;
+    try {
+      store = new RefinedStore(refinedRoot);
+    } catch (err) {
+      // A corrupt or unopenable refined store must not brick the server
+      // (U-22): quarantine the files and rebuild an empty store. Refined data
+      // is derived, so nothing authoritative is lost; the quarantined files
+      // stay on disk for inspection.
+      const moved = quarantineRefinedFiles(refinedRoot);
+      if (moved.length === 0) throw err;
+      const reason = err instanceof Error ? err.message : String(err);
+      process.stderr.write(
+        `[kimi-memory] refined store failed to open (${reason}); ` +
+          `quarantined ${moved.join(', ')} as *.corrupt and rebuilt from scratch\n`,
+      );
+      store = new RefinedStore(refinedRoot);
+    }
+    this.store = store;
   }
 
   refineTurn(turn: RawTurn, sessionId: string): RefinedTurn {

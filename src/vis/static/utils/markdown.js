@@ -3,6 +3,15 @@ import { escapeHtml } from './helpers.js';
 /** URL schemes that may be used in rendered markdown links. */
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
 
+/**
+ * Browsers strip leading and trailing C0 control characters and spaces during
+ * URL parsing (WHATWG URL standard), so a control-char prefix would otherwise
+ * smuggle a blocked scheme past the whitelist below ("\u0001javascript:..."
+ * parses as "javascript:...").
+ */
+// eslint-disable-next-line no-control-regex -- stripping control characters is exactly the point
+const EDGE_CONTROL_CHARS = /^[\u0000-\u001F\u0020]+|[\u0000-\u001F\u0020]+$/g;
+
 function decodeHtmlEntities(value) {
   return value
     .replace(/&lt;/g, '<')
@@ -21,8 +30,11 @@ function decodeHtmlEntities(value) {
 export function sanitizeUrl(rawUrl) {
   if (typeof rawUrl !== 'string') return null;
   const decoded = decodeHtmlEntities(rawUrl);
-  // Browsers ignore tabs and newlines inside a URL before resolving it.
-  const probe = decoded.replace(/[\t\n\r]/g, '').trim();
+  // Browsers ignore tabs and newlines anywhere inside a URL and strip leading
+  // and trailing C0 control characters and spaces, before resolving it. The
+  // probe must apply the same normalization or the scheme check can be
+  // bypassed with a control-character prefix.
+  const probe = decoded.replace(/[\t\n\r]/g, '').replace(EDGE_CONTROL_CHARS, '').trim();
   if (!probe) return null;
   if (probe.startsWith('#')) return probe;
   if (probe.startsWith('//')) return null;

@@ -526,6 +526,21 @@ function prepareInstall(ctx: InstallContext): PreparedTarget[] {
       priorAgents.installedFileHash && priorAgents.installedFileHash === agentsCurrentHash
         ? priorAgents.originalMode ?? 'exact'
         : 'surgical';
+    // The file changed since our last install and this run rewrites it: take a
+    // FRESH backup of the current state so a mid-run rollback restores the
+    // pre-run content (with the user's edits) instead of the first-install
+    // snapshot — which would silently destroy those edits (U-21, same class
+    // of loss as review P1 #1). Matches the skill and mcp-entry handling.
+    // The mode stays `surgical` so an explicit `--undo` removes only the
+    // injected block and keeps those edits, instead of resurrecting the old
+    // block from the fresh backup.
+    if (priorAgents.installedFileHash && priorAgents.installedFileHash !== agentsCurrentHash) {
+      agentsTakeBackup = true;
+      agentsBackupPath = null;
+      agentsPreviousHash = agentsCurrentHash;
+      agentsExistedBefore = true;
+      agentsMode = 'surgical';
+    }
   } else if (existingBlock) {
     // A block that this tool did not write (or a legacy install without a
     // manifest): the original content is unknown, so an undo may only remove
@@ -670,17 +685,28 @@ function prepareInstall(ctx: InstallContext): PreparedTarget[] {
     const fileUnchanged = !!priorMcp.installedFileHash && priorMcp.installedFileHash === mcpCurrentHash;
     mcpMode = fileUnchanged ? priorMcp.originalMode ?? 'exact' : 'surgical';
 
-    // The user modified the file since our last install, and this run is
-    // about to change it again: take a FRESH backup of the current state so
-    // a later undo restores the pre-overwrite content (with the user's
-    // edits) instead of the first-install backup — which would silently
-    // destroy those edits (review P1 #1).
-    if (!fileUnchanged && mcpChanged) {
+    // The user modified the file since our last install: take a FRESH backup
+    // of the current state so a mid-run rollback restores the pre-overwrite
+    // content (with the user's edits) instead of the first-install backup —
+    // which would silently destroy those edits (review P1 #1). This run
+    // rewrites the file even when its own entry is unchanged, so the fresh
+    // backup must not be gated on `mcpChanged`: edits the user made elsewhere
+    // in the file would otherwise be lost. The undo mode follows what the
+    // user changed: a modification of the managed entry itself is restored
+    // wholesale on undo (`exact`), while edits elsewhere converge to a
+    // surgical removal of just the managed entry.
+    if (!fileUnchanged) {
       mcpTakeBackup = true;
       mcpBackupPath = null;
       mcpPreviousHash = mcpCurrentHash;
       mcpExistedBefore = true;
-      mcpMode = 'exact';
+      const currentEntryHash = hasEntry
+        ? sha256(canonicalJson(servers[MCP_SERVER_KEY]))
+        : null;
+      mcpMode =
+        !currentEntryHash || !priorMcp.installedHash || currentEntryHash !== priorMcp.installedHash
+          ? 'exact'
+          : 'surgical';
     }
   }
 

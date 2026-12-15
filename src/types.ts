@@ -24,6 +24,8 @@ export interface RememberArgs {
   tags?: unknown[];
   themes?: unknown[];
   expectedRevision?: number;
+  /** Content-level CAS check (the contentHash from the previous read/write). */
+  expectedContentHash?: string;
   /** Provenance refs, e.g. `session-turn:<sessionId>:<turnId>` or `memory/...`. */
   sourceRefs?: unknown[];
   /** Memory ids/keys this entry supersedes. */
