@@ -1,5 +1,7 @@
 /**
- * Pure renderer: turns a TreeNode data structure into an ASCII memory index tree.
+ * Pure renderer: turns a TreeNode data structure into an indented Markdown
+ * list. No box-drawing glyphs are emitted, so the output stays readable and
+ * unambiguous for both humans and models regardless of font or line width.
  *
  * This module performs no file I/O; callers are responsible for building the
  * TreeNode (including timestamps used for `[new]` markers).
@@ -19,6 +21,8 @@ export interface TreeNode {
   children: Map<string, TreeNode>;
   files: TreeFile[];
 }
+
+const INDENT_UNIT = '  ';
 
 export class MemoryIndexTreeRenderer {
   render(root: TreeNode, recentLimit = 5): string {
@@ -53,21 +57,11 @@ export class MemoryIndexTreeRenderer {
         .map((e) => e.fullPath),
     );
 
-    const renderNode = (
-      node: TreeNode,
-      nodePath: string,
-      prefix = '',
-      isLast = true,
-      isRoot = false,
-    ): string[] => {
+    const renderNode = (node: TreeNode, nodePath: string, depth: number): string[] => {
       const lines: string[] = [];
       const comment = node.comment;
-      if (isRoot) {
-        lines.push(`${node.name}/${comment ? ` — ${comment}` : ''}`);
-      } else {
-        const connector = prefix === '' ? '' : isLast ? '└── ' : '├── ';
-        lines.push(`${prefix}${connector}${node.name}/${comment ? ` — ${comment}` : ''}`);
-      }
+      const folderLine = `${INDENT_UNIT.repeat(depth)}${node.name}/${comment ? ` — ${comment}` : ''}`;
+      lines.push(folderLine);
 
       const childEntries = Array.from(node.children.entries()).sort((a, b) =>
         a[0].localeCompare(b[0]),
@@ -85,21 +79,15 @@ export class MemoryIndexTreeRenderer {
         ...allFiles.map((file) => ({ type: 'file' as const, name: file.key, data: file })),
       ];
 
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        const isLastItem = i === items.length - 1;
-        const childPrefix = isRoot ? '' : prefix + (isLast ? '    ' : '│   ');
+      for (const item of items) {
         if (item.type === 'folder') {
-          lines.push(
-            ...renderNode(item.data, `${nodePath}/${item.name}`, childPrefix, isLastItem, false),
-          );
+          lines.push(...renderNode(item.data, `${nodePath}/${item.name}`, depth + 1));
         } else {
           const file = item.data;
-          const fileConnector = isLastItem ? '└── ' : '├── ';
           const tagStr = file.tags.length > 0 ? ` [${file.tags.join(', ')}]` : '';
           const newMark = recentKeys.has(`${nodePath}/${file.key}`) ? ' [new]' : '';
           lines.push(
-            `${childPrefix}${fileConnector}${file.key} — ${file.title}${tagStr}${newMark}`,
+            `${INDENT_UNIT.repeat(depth + 1)}- ${file.key} — ${file.title}${tagStr}${newMark}`,
           );
         }
       }
@@ -107,6 +95,6 @@ export class MemoryIndexTreeRenderer {
       return lines;
     };
 
-    return renderNode(root, root.name, '', true, true).join('\n');
+    return renderNode(root, root.name, 0).join('\n');
   }
 }
