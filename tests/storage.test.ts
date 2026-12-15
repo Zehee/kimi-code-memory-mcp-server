@@ -1265,6 +1265,39 @@ const suites: Array<{ name: string; run: () => Promise<void> }> = [
     },
   },
   {
+    name: 'lock/transient-eperm-on-create-retries',
+    run: async () => {
+      // Windows can report EPERM (instead of EEXIST) when an exclusive
+      // create races with another process deleting/renaming the lock path.
+      // That is transient contention, not a broken lock: acquisition retries.
+      const storeRoot = makeTempDir('kimi-lock-eperm-');
+      const lock = new WorkspaceLock(workspaceLockRoot(storeRoot));
+      const lockPath = lock.lockPath(WORKSPACE_LOCK_KEY);
+      const originalOpenSync = fs.openSync;
+      let injected = false;
+      (fs as unknown as { openSync: typeof fs.openSync }).openSync = ((
+        ...args: Parameters<typeof fs.openSync>
+      ) => {
+        const [filePath, flags] = args;
+        if (!injected && flags === 'wx' && String(filePath) === lockPath) {
+          injected = true;
+          const err = new Error('EPERM: operation not permitted') as NodeJS.ErrnoException;
+          err.code = 'EPERM';
+          throw err;
+        }
+        return originalOpenSync.apply(fs, args);
+      }) as typeof fs.openSync;
+
+      try {
+        const result = await lock.withLock(WORKSPACE_LOCK_KEY, async () => 'ok');
+        assert.strictEqual(result, 'ok');
+        assert(injected, 'the transient EPERM was injected');
+      } finally {
+        (fs as unknown as { openSync: typeof fs.openSync }).openSync = originalOpenSync;
+      }
+    },
+  },
+  {
     name: 'lock/multi-waiter-reclaim-no-overlap',
     run: async () => {
       // Review P1 round 6: six waiters racing to reclaim the same dead
@@ -1312,6 +1345,7 @@ const suites: Array<{ name: string; run: () => Promise<void> }> = [
           (worker) =>
             new Promise<void>((resolve, reject) => {
               let buffered = '';
+              let stderr = '';
               worker.stdout!.on('data', (chunk) => {
                 buffered += String(chunk);
                 let idx: number;
@@ -1321,12 +1355,12 @@ const suites: Array<{ name: string; run: () => Promise<void> }> = [
                   if (line) events.push(JSON.parse(line));
                 }
               });
-              worker.stderr!.on('data', () => {
-                /* ignore */
+              worker.stderr!.on('data', (chunk) => {
+                stderr += String(chunk);
               });
               worker.on('exit', (code) => {
                 if (code === 0) resolve();
-                else reject(new Error(`worker exited ${code}`));
+                else reject(new Error(`worker exited ${code}: ${stderr.trim().slice(-400)}`));
               });
             }),
         ),

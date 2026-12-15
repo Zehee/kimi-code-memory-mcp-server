@@ -175,9 +175,32 @@ function writeNewOwnerFile(filePath: string, owner: LockOwnerInfo): void {
   try {
     fs.writeSync(fd, JSON.stringify(owner, null, 2));
     fs.fsyncSync(fd);
-  } finally {
     fs.closeSync(fd);
+  } catch (err) {
+    // A failed write/fsync/close must not leave a half-written lock file
+    // behind: other acquirers would treat it as a live, unparseable lock.
+    try {
+      fs.closeSync(fd);
+    } catch {
+      /* already closed */
+    }
+    try {
+      fs.unlinkSync(filePath);
+    } catch {
+      /* best effort */
+    }
+    throw err;
   }
+}
+
+/**
+ * Windows reports several transient filesystem contention errors when an
+ * exclusive create races with a delete/rename of the same path. They mean
+ * "try again", not "the lock is broken".
+ */
+function isTransientLockFsError(err: unknown): boolean {
+  const code = (err as NodeJS.ErrnoException | undefined)?.code;
+  return code === 'EPERM' || code === 'EACCES' || code === 'EBUSY';
 }
 
 function removeOwnedFile(filePath: string, ownerToken: string): void {
@@ -477,9 +500,22 @@ export class WorkspaceLock {
       removeOwnedLockAndCaptures(lockPath, owner.ownerToken);
       return { status: 'retry', owner: null };
     } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') {
-        if (owner) removeOwnedLockAndCaptures(lockPath, owner.ownerToken);
-        throw err;
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code !== 'EEXIST') {
+        // EPERM/EACCES/EBUSY come from concurrent create/delete/rename races
+        // on Windows (and some network filesystems). Fall through to the
+        // existing-owner probe below and retry; a real error still throws.
+        if (!isTransientLockFsError(err)) {
+          if (owner) removeOwnedLockAndCaptures(lockPath, owner.ownerToken);
+          throw err;
+        }
+        if (owner) {
+          try {
+            removeOwnedLockAndCaptures(lockPath, owner.ownerToken);
+          } catch {
+            // A fresh unreadable leftover is reclaimed after staleLockMs.
+          }
+        }
       }
     }
 
@@ -503,7 +539,8 @@ export class WorkspaceLock {
       } catch {
         // Best effort; a dead guard is recovered by a later acquirer.
       }
-      if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (code === 'ENOENT' || isTransientLockFsError(err)) {
         return { status: 'retry', owner: null };
       }
       throw err;
