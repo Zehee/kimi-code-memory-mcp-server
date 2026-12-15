@@ -8,6 +8,7 @@
  *   cas <key> <content> <expected>   — compare-and-swap write
  *   read-id <key>                    — print the stable id / revision
  *   hold-lock <ms>                   — hold the workspace lock for a while
+ *   hold-lock-until-release          — hold the workspace lock until stdin sends data/EOF
  *   remember-tool <key> <content>    — write through the MCP remember handler
  *                                      (journal + fault injection enabled)
  *   refine-write <session> <count>   — save <count> refined turns to SQLite
@@ -83,6 +84,18 @@ async function main(): Promise<void> {
     await lock.withLock(WORKSPACE_LOCK_KEY, async () => {
       process.stdout.write('LOCKED');
       await new Promise((resolve) => setTimeout(resolve, ms));
+    });
+    return;
+  }
+
+  if (mode === 'hold-lock-until-release') {
+    await lock.withLock(WORKSPACE_LOCK_KEY, async () => {
+      process.stdout.write('LOCKED');
+      await new Promise<void>((resolve) => {
+        process.stdin.resume();
+        process.stdin.once('data', () => resolve());
+        process.stdin.once('end', () => resolve());
+      });
     });
     return;
   }

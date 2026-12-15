@@ -7,7 +7,7 @@ import path from 'path';
 import os from 'os';
 import { fileURLToPath } from 'url';
 import assert from 'assert';
-import { execFileSync } from 'child_process';
+import { execFileSync, spawn } from 'child_process';
 import { RefinedManager } from '../src/refined-manager.js';
 import { computeWorkspaceHash } from '../src/utils/paths.js';
 import { runSetup } from '../src/setup.js';
@@ -18,6 +18,7 @@ const projectRoot = path.join(__dirname, '..');
 
 const TEST_TEMP_PREFIXES = ['kimi-code-', 'kimi-memory-', 'refined-'];
 const SERVER_MARKER = path.join(projectRoot, 'src', 'server.ts');
+const WORKER = path.join(__dirname, 'helpers', 'storage-worker.ts');
 
 cleanupTempDirectories();
 killOrphanedTestServers();
@@ -359,6 +360,107 @@ async function testOrganizeMemories() {
     assert(bootstrap.essence.found);
     assert(bootstrap.memoryIndexTree.includes('memory/'));
   });
+}
+
+function withTestTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
+
+async function testStartupHandshakeNotBlockedByWorkspaceLock() {
+  const cwd = process.cwd().split(path.sep).join('/');
+  const workspaceId = `workspace-${computeWorkspaceHash(cwd)}`;
+  const storeRoot = path.join(testStoreRoot, workspaceId);
+  fs.mkdirSync(storeRoot, { recursive: true });
+
+  // Hold the workspace lock through another process until we release it:
+  // startup recovery must wait, the MCP handshake and tools/list must not.
+  const worker = spawn(
+    process.execPath,
+    ['--import', 'tsx', WORKER, storeRoot, 'hold-lock-until-release'],
+    { cwd: projectRoot, stdio: ['pipe', 'pipe', 'pipe'] },
+  );
+  let workerErr = '';
+  worker.stderr.on('data', (chunk) => {
+    workerErr += String(chunk);
+  });
+
+  try {
+    await withTestTimeout(
+      new Promise<void>((resolve, reject) => {
+        let out = '';
+        worker.stdout.on('data', (chunk) => {
+          out += String(chunk);
+          if (out.includes('LOCKED')) resolve();
+        });
+        worker.on('exit', (code) => {
+          reject(new Error(`lock worker exited early (code ${code}): ${workerErr}`));
+        });
+      }),
+      15000,
+      'lock worker acquisition',
+    );
+
+    const env: Record<string, string> = {};
+    for (const [key, value] of Object.entries(process.env)) {
+      if (value !== undefined) env[key] = value;
+    }
+    const transport = new StdioClientTransport({
+      command: 'npx',
+      args: ['tsx', path.join(projectRoot, 'src', 'server.ts')],
+      env,
+    });
+    const client = new Client({ name: 'startup-lock-test', version: '0.1.0' });
+    await withTestTimeout(client.connect(transport), 15000, 'initialize handshake');
+
+    try {
+      const listed = await withTestTimeout(client.listTools(), 15000, 'tools/list');
+      assert(
+        listed.tools.some((tool) => tool.name === 'bootstrap_workspace'),
+        'tools/list returns the tool schema during recovery',
+      );
+      assert.strictEqual(worker.exitCode, null, 'the workspace lock is still held');
+
+      // Lazy refined store: the handshake and a tool that does not need it
+      // must not open refined.sqlite ahead of time.
+      const refinedDb = path.join(storeRoot, 'refined', 'refined.sqlite');
+
+      let callSettled = false;
+      const callPromise = client
+        .callTool({ name: 'get_current_workspace', arguments: {} })
+        .then((result) => {
+          callSettled = true;
+          return parseJsonResult(result) as { workspaceId?: string };
+        });
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      assert.strictEqual(
+        callSettled,
+        false,
+        'tool calls wait for startup recovery to finish',
+      );
+
+      worker.stdin.end('release\n');
+      const workspace = await withTestTimeout(callPromise, 15000, 'first tool call');
+      assert.strictEqual(workspace.workspaceId, workspaceId);
+      assert(!fs.existsSync(refinedDb), 'refined store opens only on demand');
+    } finally {
+      await transport.close();
+      killProcessTree(transport.pid);
+    }
+  } finally {
+    if (worker.exitCode === null) worker.kill();
+  }
 }
 
 async function testSyncWorkspaceIndex() {
@@ -1062,6 +1164,7 @@ const tests = [
   testListAndTags,
   testMoveAndDelete,
   testOrganizeMemories,
+  testStartupHandshakeNotBlockedByWorkspaceLock,
   testSyncWorkspaceIndex,
   testBootstrapReportsCorruptFile,
   testTagThemeAndTrace,

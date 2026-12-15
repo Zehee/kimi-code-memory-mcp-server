@@ -90,8 +90,8 @@ async function main(): Promise<void> {
   fs.mkdirSync(journalDir, { recursive: true });
   fs.writeFileSync(path.join(journalDir, 'broken.json'), '{ not json', 'utf8');
 
-  // The startup recovery runs before the server reads stdin, so a raw spawn
-  // captures the report without any protocol traffic.
+  // Startup recovery runs right after the transport connects and needs no
+  // protocol traffic, so a raw spawn still captures the report on stderr.
   const startup = spawn(process.execPath, [serverEntry], {
     env: {
       ...process.env,

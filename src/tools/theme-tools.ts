@@ -14,7 +14,7 @@ import { findAllWorkspaceSessions, parseWireFile } from '../context/wire-context
 import { refineWireTurn } from '../background/refine-batch.js';
 
 export function createThemeTools(ctx: Ctx): ToolDefinition[] {
-  const { storeRoot, themeManager, refinedManager, memoryStore } = ctx;
+  const { storeRoot, themeManager, memoryStore } = ctx;
 
   async function handleTagTheme(args: TagThemeArgs) {
     const theme = args.theme;
@@ -123,7 +123,7 @@ export function createThemeTools(ctx: Ctx): ToolDefinition[] {
       for (const ref of association.turns) {
         if (!ref.sessionId || ref.turnId === undefined) continue;
         try {
-          const refinedTurns = refinedManager.loadRefinedTurns(ref.sessionId);
+          const refinedTurns = ctx.refinedManager.loadRefinedTurns(ref.sessionId);
           const refined = refinedTurns.find((t) => String(t.turnId) === String(ref.turnId));
 
           const session = sessionById.get(ref.sessionId);
@@ -214,15 +214,15 @@ export function createThemeTools(ctx: Ctx): ToolDefinition[] {
     const stats = fs.statSync(session.wire, { bigint: true });
     const source = { size: Number(stats.size), mtimeNs: stats.mtimeNs.toString() };
     const refinedTurns = targetTurns.map((turn) =>
-      refineWireTurn(refinedManager, turn, session.sessionId, source),
+      refineWireTurn(ctx.refinedManager, turn, session.sessionId, source),
     );
-    await refinedManager.saveRefinedTurns(session.sessionId, refinedTurns);
+    await ctx.refinedManager.saveRefinedTurns(session.sessionId, refinedTurns);
 
     return toolResult({
       success: true,
       sessionId: session.sessionId,
       refinedCount: refinedTurns.length,
-      outputPath: refinedManager.getDbPath(),
+      outputPath: ctx.refinedManager.getDbPath(),
       sample: refinedTurns.slice(0, 2),
     });
   }

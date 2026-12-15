@@ -39,15 +39,19 @@ const cwd = process.cwd().replace(/\\/g, '/');
 const workspaceId = computeWorkspaceId(cwd);
 const storeRoot = path.join(getStoreRoot(), workspaceId);
 
-// Ensure base directories exist.
-for (const dir of ['memory', 'notes', 'essence', 'themes', 'refined']) {
-  fs.mkdirSync(path.join(storeRoot, dir), { recursive: true });
-}
-
 const indexDao = new IndexDao(storeRoot);
 const memoryStore = new MemoryStore(storeRoot);
 const themeManager = new ThemeManager(path.join(storeRoot, 'themes'));
-const refinedManager = new RefinedManager(path.join(storeRoot, 'refined'));
+
+// Opened on first use instead of at module load: opening/migrating the SQLite
+// store is workspace I/O and must not delay the MCP handshake.
+let refinedManager: RefinedManager | null = null;
+function getRefinedManager(): RefinedManager {
+  if (!refinedManager) {
+    refinedManager = new RefinedManager(path.join(storeRoot, 'refined'));
+  }
+  return refinedManager;
+}
 
 const ctx: Ctx = {
   cwd,
@@ -56,7 +60,9 @@ const ctx: Ctx = {
   indexDao,
   memoryStore,
   themeManager,
-  refinedManager,
+  get refinedManager() {
+    return getRefinedManager();
+  },
 };
 
 const tools = createTools(ctx);
@@ -77,8 +83,18 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: tools.toolSchemas,
 }));
 
+// Tool and resource calls wait for startup recovery so they never race the
+// journal repair or read a half-reconciled index. Protocol handshake
+// (initialize / tools/list) is never gated: the client's startup timeout must
+// not depend on workspace size or lock waits.
+let settleStartup!: () => void;
+const startupReady = new Promise<void>((resolve) => {
+  settleStartup = resolve;
+});
+
 server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
   try {
+    await startupReady;
     // The SDK exposes the request's abort signal through the handler extras:
     // a cancelled request yields a partial result instead of burning the
     // whole scan budget.
@@ -114,22 +130,38 @@ server.setRequestHandler(GetPromptRequestSchema, async (request) => {
   return getPrompt(name, args);
 });
 
-server.setRequestHandler(ListResourcesRequestSchema, async () => ({
-  resources: resources.resources(),
-}));
+server.setRequestHandler(ListResourcesRequestSchema, async () => {
+  await startupReady;
+  return { resources: resources.resources() };
+});
 
-server.setRequestHandler(ReadResourceRequestSchema, async (request) =>
-  resources.readResource(request.params.uri),
-);
+server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+  await startupReady;
+  return resources.readResource(request.params.uri);
+});
 
-async function main() {
-  // Recover the write journal before serving any request: a crash between
-  // the Markdown write and the derived updates leaves a `prepared` entry
-  // whose derived stores are rebuilt here. The report goes to stderr —
-  // never silently swallowed, never mixed into tool results.
+async function recoverStartupState(): Promise<void> {
+  // Runs after the transport is connected. Prepare the workspace directories,
+  // recover the write journal, and reconcile the index (a crash between the
+  // Markdown write and the derived updates leaves a `prepared` entry whose
+  // derived stores are rebuilt here; a clean start also repairs index drift
+  // from external edits). The report goes to stderr — never silently
+  // swallowed, never mixed into tool results.
   try {
+    for (const dir of ['memory', 'notes', 'essence', 'themes', 'refined']) {
+      fs.mkdirSync(path.join(storeRoot, dir), { recursive: true });
+    }
     const journal = new WorkspaceJournal(storeRoot);
-    const recovery = await journal.recover(() => indexDao.reconcileIndex());
+    const recovery = await journal.recover(async () => {
+      try {
+        return await indexDao.reconcileIndex();
+      } catch (err) {
+        process.stderr.write(
+          `[kimi-memory] index reconcile error: ${err instanceof Error ? err.message : String(err)}\n`,
+        );
+        throw err;
+      }
+    });
     for (const item of recovery.recovered) {
       process.stderr.write(
         `[kimi-memory] journal: recovered interrupted ${item.op} (${item.targetPath ?? 'unknown path'})\n`,
@@ -152,9 +184,28 @@ async function main() {
       `[kimi-memory] journal recovery error: ${err instanceof Error ? err.message : String(err)}\n`,
     );
   }
+}
 
+async function main() {
+  // Connect the stdio transport first so initialize/tools-list answer before
+  // any workspace I/O: the client enforces a fixed startup timeout (30s by
+  // default) and a slow reconcile or workspace-lock wait must not exhaust it.
+  // Workspace directories are prepared after this and the refined store opens
+  // on first use.
   const transport = new StdioServerTransport();
   await server.connect(transport);
+
+  // Register shutdown on stdin EOF immediately: the parent may disappear
+  // while startup recovery, indexing setup or dashboard startup is still
+  // running, and the process must not linger as an orphan.
+  process.stdin.on('end', gracefulShutdown);
+  process.stdin.on('close', gracefulShutdown);
+
+  try {
+    await recoverStartupState();
+  } finally {
+    settleStartup();
+  }
 
   // Background incremental indexing: drain the refined lag in bounded ticks
   // so interactive searches never have to refine the whole history inline.
@@ -198,12 +249,6 @@ async function main() {
   } else if (visResult.error) {
     process.stderr.write(`[kimi-memory] vis dashboard failed to start: ${visResult.error}\n`);
   }
-
-  // When the parent (Kimi Code CLI / MCP client) is killed, the stdio pipe
-  // closes. Listen for stdin end/close so we can shut down the dashboard and
-  // exit cleanly instead of becoming an orphan process.
-  process.stdin.on('end', gracefulShutdown);
-  process.stdin.on('close', gracefulShutdown);
 }
 
 let shuttingDown = false;
@@ -215,7 +260,7 @@ async function gracefulShutdown() {
   try {
     backgroundIndexer?.stop();
     await stopVisServerAsync();
-    refinedManager.close();
+    refinedManager?.close();
     await server.close();
   } finally {
     process.exit(0);

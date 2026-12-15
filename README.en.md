@@ -157,7 +157,8 @@ Edit `~/.kimi-code/mcp.json`. To run through `npx`:
       "command": "npx",
       "args": ["-y", "kimi-code-memory-mcp-server"],
       "enabled": true,
-      "deferred": true
+      "deferred": true,
+      "startupTimeoutMs": 120000
     }
   }
 }
@@ -172,7 +173,8 @@ For a global install or source build, set `command` to `node` and `args` to the 
       "command": "node",
       "args": ["/absolute/path/to/kimi-code-memory-mcp-server/dist/server.js"],
       "enabled": true,
-      "deferred": true
+      "deferred": true,
+      "startupTimeoutMs": 120000
     }
   }
 }
@@ -190,6 +192,7 @@ Keep the server name **`kimi-memory`**, because the injected rules call tools as
 - **`spawn npx ENOENT` / `spawn node ENOENT`**: use absolute paths for Node and `dist/server.js`, or run `kimi-memory-setup --force`.
 - **Configuration changes do not take effect after `/new`**: a failed connection is cached by the current process; restart `kimi web` or the CLI.
 - **`bootstrap_workspace` is missing on the first turn**: rerun `kimi-memory-setup` to generate `deferred: true` and the dynamic-loading protocol, then restart the CLI. Hosts with `select_tools` load the bootstrap tool on demand during the first turn.
+- **First conversation reports `MCP server "kimi-memory" failed: Timed out after 30000ms`**: the current version completes the MCP handshake before startup recovery, so a large workspace or lock wait no longer delays initialization; also rerun `kimi-memory-setup` (or add `startupTimeoutMs: 120000` to `mcp.json`) and restart the CLI.
 - **MCP becomes unavailable after switching workspaces**: upgrade to 0.4.1+ and restart; older versions had a dashboard port race.
 - **Several dashboard windows open at startup**: upgrade to 0.5.1+ and restart; each workspace now keeps a single dashboard instance, reused by all MCP processes, with only one browser window.
 - **Connection logs**: `~/.kimi-code/logs/kimi-code.log`.
