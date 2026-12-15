@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-15
+
 ### Changed
 - **reviews**: update v0.6.0 source review and repro scripts ([d111568](https://github.com/Zehee/kimi-code-memory-mcp-server/commit/d1115685b3c78b573ff9f213d3e535fe5d7125c7))
 
@@ -298,5 +300,7 @@ Implements the remediation plan from `docs/architecture-audit-and-remediation.zh
 
 
 [0.5.1]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.5.1
-[Unreleased]: https://github.com/Zehee/kimi-code-memory-mcp-server/compare/v0.6.0...HEAD
+
 [0.6.0]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.6.0
+[Unreleased]: https://github.com/Zehee/kimi-code-memory-mcp-server/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.6.1
