@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **lock**: retry transient Windows file contention ([ca8620e](https://github.com/Zehee/kimi-code-memory-mcp-server/commit/ca8620e9af43e8ba5f13661156a1b203792fa04e))
+
 ## [0.6.1] - 2026-12-15
 
 ### Changed
