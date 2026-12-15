@@ -26,6 +26,8 @@
 | `selfaudit-remember.mts` | A | U-16 正文以换行开头或含 CRLF 时 revision 立刻失效 |
 | `selfaudit-barefolder.mts` | A | U-17 裸文件夹被接受，条目不进索引和导出 |
 | `selfaudit-refined-migrate.mts` | A | 升级路径：合成的 v0.5.1 形态 refined 库被仓库代码迁移（schema 0→2、旧行保留并标记 unknown、损坏行仍被报告） |
+| `selfaudit-refined-down.mjs` | A | U-22 损坏的 `refined.sqlite` 被隔离重建（2026-11-28 修复后）：垃圾字节/目录两种形态启动成功、原文件保留为 `*.corrupt-<ts>`、stderr 报告；零字节对照不触发隔离（需先 `npm run build`）。修复前该脚本验证的是「启动即死、无隔离」 |
+| `instance-smoke.mjs` | A+C+B | §10 第 6 步运行实例实测：`dist/server.js` 真实 stdio 启动 + 本仓库真实存储的临时副本（用后即删）+ 真实 host wire（只读）——bootstrap/list/search_context/remember CAS/后台索引 216 行；`npm run build` 后运行 |
 | `selfaudit-discovery.mts` | B | 索引器能看到哪些 wire（19 个主 agent，8 个子 agent 不在列表） |
 | `selfaudit-stats.mts` | B | U-01 的 turn 时长分布、U-06 的 lag 读数与同步读取成本（19 个主 agent wire） |
 | `probe-wire3.mjs` | B | host wire 的事件形状（`turnId` 在 `event` 内且是字符串） |

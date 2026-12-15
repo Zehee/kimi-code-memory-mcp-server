@@ -57,6 +57,35 @@ const s5a = await call({ query: 'clneedle', detail: 'compact', limit: 100 });
 console.log(`  limit=100, default cluster size -> ${brief(s5a)}  clusterMembers=${(s5a.clusters ?? []).reduce((n: number, c: any) => n + (c.memberCount ?? 0), 0)}`);
 const s5b = await call({ query: 'clneedle', detail: 'compact', limit: 100, max_cluster_size: 100000 });
 console.log(`  limit=100, max_cluster_size=100000 -> accepted=${!s5b.__threw && s5b.success !== false} clusterMembers=${(s5b.clusters ?? []).reduce((n: number, c: any) => n + (c.memberCount ?? 0), 0)} rowsInStore=${manager.countAll()}`);
+console.log('=== S6: per-request refine hard cap (U-29) ===');
 manager.close();
+{
+  // Fresh refined store: every turn of the 260-turn session is stale, so the
+  // request wants to refine 260 — the cap must hold it at the limit and
+  // defer the rest to the background indexer.
+  fs.rmSync(path.join(tmp, 'refined'), { recursive: true, force: true, maxRetries: 5 });
+  const freshManager = new (await imp('refined-manager.ts')).RefinedManager(path.join(tmp, 'refined'));
+  // Tool factories destructure ctx at creation, so a fresh manager needs
+  // a fresh tool instance.
+  const tool6 = (createContextTools({ ...ctx, refinedManager: freshManager } as any) as any[]).find(
+    (t: any) => t.name === 'search_context',
+  )!;
+  const call6 = async (args: Record<string, unknown>) => {
+    try {
+      const r: any = await tool6.handler({ save_view: false, ...args });
+      return JSON.parse(r.content[0].text);
+    } catch (e: any) {
+      return { __threw: e.name + ': ' + String(e.message).split('\n')[0].slice(0, 90) };
+    }
+  };
+  writeSession('session_c', 300, 'clneedle', 120);
+  const s6 = await call6({ query: 'clneedle', detail: 'compact', limit: 260, max_cluster_size: 100000 });
+  console.log(
+    `  260 stale members -> refinedCount=${s6.refinedCount} refineDeferred=${s6.refineDeferred} rowsInStore=${freshManager.countAll()}`,
+  );
+  if (s6.__threw || s6.error) console.log('  s6 raw:', JSON.stringify(s6).slice(0, 200));
+  freshManager.close();
+}
+
 fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5 });
 process.exit(0);
