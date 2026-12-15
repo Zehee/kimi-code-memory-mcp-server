@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-15
+
 ### Fixed
 - **lock**: retry transient Windows file contention ([ca8620e](https://github.com/Zehee/kimi-code-memory-mcp-server/commit/ca8620e9af43e8ba5f13661156a1b203792fa04e))
 
@@ -305,5 +307,7 @@ Implements the remediation plan from `docs/architecture-audit-and-remediation.zh
 [0.5.1]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.5.1
 
 [0.6.0]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.6.0
-[Unreleased]: https://github.com/Zehee/kimi-code-memory-mcp-server/compare/v0.6.1...HEAD
+
 [0.6.1]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.6.1
+[Unreleased]: https://github.com/Zehee/kimi-code-memory-mcp-server/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.6.2
