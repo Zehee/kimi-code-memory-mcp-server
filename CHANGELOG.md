@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **setup**: slim the injected `AGENTS.md` memory protocol to a concise English intent-based protocol covering startup, cross-tool flows and red lines; tool-local conventions stay in tool descriptions
 - **setup**: reference memory tools by fully qualified `mcp__kimi-memory__<tool>` names in the injected protocol and add domain anchors to tool descriptions to avoid collisions with built-in or other MCP tools
 - **setup**: stop installing the `memory-manage` skill directory; remove legacy owned copies on upgrade and keep user-modified ones
+- **docs**: align README, search-logic notes, flow charts, root AGENTS.md and historical design notes with the current 24-tool set, recursive folder filters, `save_view` behavior and skill removal
 
 ### Fixed
 - **memory**: `expectedContentHash` CAS is now enforced independently of `expectedRevision`; both checks apply when supplied together

@@ -108,7 +108,7 @@ Back in `handleSearchContext`:
 1. **Group hits by session**. Only wire-backed hits participate in clustering, reusing paths from the discovery pass instead of rediscovering sessions; refined-only matches remain standalone results.
 2. **Expand clusters**: for each hit, absorb nearby turns within `cluster_gap_seconds` (default 90s), up to `max_cluster_size`.
 3. **Refine missing turns**: turns inside clusters that are not yet in SQLite are passed to `refinedManager.refineTurn()` and saved in batch.
-4. **Save views**: `save_view` defaults to `true`, and new views use `search-v2-<32hex>` IDs. Set it to `false` for a read-only search. Legacy IDs remain readable and safely deletable.
+4. **Save views**: `save_view` defaults to `true`, and new views use `search-v2-<32hex>` IDs. Set it to `false` (for example for decision-guard checks) to skip saving a view; matching turns may still be refined and cached. Legacy IDs remain readable and safely deletable.
 5. **Return** fields including `matches`, `clusters`, `matchCount`, `isComplete`, `skippedSessions`, `refinedCount` and `savedViewKey`.
 
 ### Example result

@@ -107,7 +107,7 @@ kimi-memory-setup --purge-backups
 npx -p kimi-code-memory-mcp-server kimi-memory-setup
 ```
 
-If a target already contains content this tool does not own (for example a skill you wrote yourself, or an existing `kimi-memory` entry in `mcp.json`), the installation stops and reports the conflict instead of overwriting it. Use `--force` to overwrite explicitly; the original content is backed up first either way.
+If a target this tool would modify already contains content it does not own (for example an existing `kimi-memory` entry in `mcp.json`), installation stops and reports the conflict instead of overwriting it. Use `--force` to overwrite explicitly; the original content is backed up first either way. The tool no longer installs or manages skills, so a skill directory you created yourself is left untouched.
 
 Protocol injection can be enabled per project: `kimi-memory-setup --scope workspace` writes the memory protocol into the current project's own `AGENTS.md` (committable to version control) without touching other projects; `--scope workspace --undo` removes only that block.
 

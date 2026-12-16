@@ -388,8 +388,8 @@ flowchart TD
     R2 -- 是 --> R4["indexDao.upsertEntry(读时顺手刷新缓存)"] --> R5["found:true + content/tags/时间戳"]
   end
 
-  subgraph SEARCH["search（大小写不敏感）"]
-    S1["indexDao.getIndex() 遍历 *.md entry"] --> S2{"title 或 key 含 query?"}
+  subgraph SEARCH["search（字面大小写不敏感子串）"]
+    S1["indexDao.getIndex() 遍历 *.md entry（memory/notes/essence）"] --> S2{"title 或 key 含 query?"}
     S2 -- 是 --> S3["收录，matches=[title]"]
     S2 -- 否 --> S4["safeParseFile 读 body"] --> S5{"body 含 query?"}
     S5 -- 是 --> S6["取命中行前 3 条(≤200字) 收录"]
@@ -397,7 +397,7 @@ flowchart TD
   end
 
   subgraph LIST["list / list_tags"]
-    L1["遍历 index entry → folder/tag 过滤"] --> L2["fileStats 取 updatedAt/size，按 updatedAt 倒序"]
+    L1["遍历 index entry → folder（含子目录）/tag 过滤"] --> L2["fileStats 取 updatedAt/size，按 updatedAt 倒序"]
     L2 --> L3{"带 limit?"}
     L3 -- 是 --> L4["前 N 条追加 body 前 400 字 preview"]
     L3 -- 否 --> L5["返回全量 items"]
@@ -406,7 +406,8 @@ flowchart TD
 
 要点：
 
-- `search` 走「**索引优先、正文兜底**」：先用 `index.json` 的 title/key 命中，未命中才回源读 `.md` body，兼顾速度与召回。
+- `search` 走「**索引优先、正文兜底**」：先用 `index.json` 的 title/key 命中，未命中才回源读 `.md` body，兼顾速度与召回；query 按字面子串匹配（空格不拆词），不搜索 tags。
+- `search` / `list` 的 `folder` 过滤会匹配该目录及其后代子目录（如 `folder="memory"` 覆盖 `memory/decisions/`）。
 - `recall` 在读取时**反向刷新索引**（`upsertEntry`），使手工编辑过的 `.md` 也能在下次读取后回到缓存。
 
 ### 2.5 `bootstrap_workspace` 会话启动恢复
@@ -440,32 +441,32 @@ sequenceDiagram
   H ->> W: loadMcpConfig 取 recentChangeLimit
   H ->> IDX: buildMemoryIndexTree 并标记 new
   H ->> IDX: listRefs notes
-  H -->> H: 返回 workspace recentContext essence memoryIndexTree notesRefs 五件套
+  H -->> H: 返回 workspace sessionIdentity recentContext essence memoryIndexTree notesRefs indexIssues
 ```
 
 要点：
 
-- 返回的「五件套」正好对应 AGENTS.md 启动协议要求内化的 `essence` / `memoryIndexTree` / `recentContext` / `notesRefs`。
+- 返回字段包括 `workspace`、`sessionIdentity`（含 `identityAssumed`/`identitySource`）、`identityWarning`、`recentContext`、`essence`、`memoryIndexTree`、`notesRefs`、`indexIssues`，覆盖 AGENTS.md 启动协议要求内化的内容。
 - **去重保护**：当宿主（`kimi web` / `kimi -c`）已续接并加载本会话历史时（当前 session turn 数 > 1），`bootstrap_workspace` 不再调用 `buildWorkspaceContext`、`recentContext` 返回空，避免与宿主上下文重复；仅全新会话（turn ≤ 1）或 `force:true` 时才从最近的上一个 session 恢复。
 
 ### 2.6 `search_context` 跨会话搜索 + 聚簇 + 按需精炼（核心）
 
 ```mermaid
 flowchart TD
-  P0["解析参数<br/>cluster_gap=90s · max_cluster_size=15<br/>detail=normal · 预算≈6000 字符"] --> P1["searchWireContext(query)<br/>遍历 findAllWorkspaceSessions() 的每条 wire<br/>scoreText 打分 → date_from/to + limit 过滤<br/>→ matches + hits + skippedSessionIds"]
+  P0["解析参数<br/>cluster_gap=90s · max_cluster_size=15<br/>detail=normal · 预算≈6000 字符"] --> P1["searchWireContext(query)<br/>遍历 findAllWorkspaceSessions() 的每条 wire + 合并 refined 命中<br/>空格分词 AND 子串匹配 → date_from/to + limit（默认 10/上限 100）<br/>partial 时返回 isComplete:false + nextCursor"]
 
   P1 --> G["按 sessionId 分组 hits"]
   G --> SESS{"对每个命中 session"}
   SESS --> W1["parseWireFile(session wire)"]
-  W1 --> W2["refinedManager.loadRefinedTurns → existingIds"]
+  W1 --> W2["refinedManager.loadRefinedTurns → 精炼状态检查（extractorVersion/contentHash）"]
   W2 --> W3["groupHitsIntoBlocks：相邻 turnId 合并为 block"]
   W3 --> BLK{"对每个 block"}
   BLK --> EXP["expandCluster<br/>从最左/最右命中按 ≤90s 时间窗<br/>向前后扩展；occupied 去重；≤max_cluster_size"]
-  EXP --> MEM["簇内每个 member：若不在 existingIds，则加入 sessionToRefine"]
+  EXP --> MEM["簇内每个 member：精炼缺失/过期则加入 sessionToRefine<br/>单次上限 200，其余交后台索引器"]
   MEM --> BLK
   BLK -- 完成 --> SESS
   SESS -- 全部 session 完成 --> RF["按 session 批量：refineTurn →<br/>refinedManager.saveRefinedTurns（Mutex→SQLite）<br/>累加 refinedCount"]
-  RF --> SV["saveSearchView<br/>md5(归一化 query) → searches/search-&lt;hash&gt;.json<br/>只存 clusters 引用，不存正文"]
+  RF --> SV["save_view !== false 时保存视图<br/>SearchViewRepository 生成 search-v2-&lt;32hex&gt;<br/>只存 clusters 引用，不存正文"]
   SV --> OUT{"detail?"}
   OUT -- compact --> O1["仅返回 matches 引用 + clusters 计数（无正文/无 members）"]
   OUT -- normal --> O2["截断 user/agent 文本 + members →<br/>trimOutputToBudget：按分数从低丢 matches/clusters，<br/>仍超限则剥离 members"]
@@ -478,9 +479,9 @@ flowchart TD
 要点：
 
 - **聚簇是 search_context 的灵魂**：相邻命中先并 block，再按时间窗（默认 90s）向两端扩张成「簇」，一簇代表一段连续讨论；`max_cluster_size`（默认 15）防止长讨论爆上下文。
-- **按需精炼**：只精炼「簇内且尚未精炼」的 turn，并按 session 批量写库，避免反复保存；精炼结果后续可被 `trace_theme` / `load_turn_context` 复用。
-- **预算保护**：normal 模式先把输出压到 `max_output_chars`（默认 6000），再不够就剥 members；`compact` 不返回正文，`full` 关闭预算。
-- **搜索视图**以 query 的归一化 md5 命名，稳定可复用；它是后续 `tag_theme` 挂载候选集的来源（见 AGENTS.md 主题追溯流程）。
+- **按需精炼**：只精炼「簇内且尚未精炼/已过期」的 turn，并按 session 批量写库，单次请求最多 200 个 turn，其余交后台索引器；精炼结果后续可被 `trace_theme` / `load_turn_context` 复用。
+- **预算保护**：normal 模式先把输出压到 `max_output_chars`（最小 500，默认 6000），再不够就剥 members；`compact` 不返回正文，`full` 关闭预算。
+- **搜索视图**在 `save_view` 非 false 时保存，仓库生成 `search-v2-<32hex>` 视图 key，只存 clusters 引用；`save_view: false` 只跳过保存视图，命中的 turns 仍可能被精炼/缓存。保存的视图是后续 `tag_theme` 挂载候选集的来源（见 AGENTS.md 主题追溯流程）。
 
 ### 2.7 `tag_theme` / `trace_theme` 主题追溯
 
@@ -614,7 +615,7 @@ flowchart TD
 | --- | ------------------------------------------------- | ----------------------------------------------------------------- |
 | L4  | `server.ts`                                       | 装配 `Ctx`、注册 6 个 MCP handler、连接 stdio、可选自启仪表盘     |
 | L4  | `vis-cli.ts` / `vis/server.ts` / `vis/api.ts`     | 独立 Hono 仪表盘，复用 `Ctx` 读取 `{storeRoot}`                   |
-| L4  | `setup.ts` / `setup-cli.ts`                       | 向 `~/.kimi-code` 注入 AGENTS.md 协议、Skill、`mcp.json`          |
+| L4  | `setup.ts` / `setup-cli.ts`                       | 向 `~/.kimi-code` 注入 AGENTS.md 协议与 `mcp.json`，并清理旧版 skill |
 | L3  | `tools/*`                                         | 24 个工具的 schema + handler + dispatch                           |
 | L3  | `prompts/index.ts`                                | 3 个 MCP Prompt（决策检查 / 主题追溯 / 会话总结）                 |
 | L3  | `resources/index.ts`                              | `memory://`、`theme://`、`essence://` 资源读取                    |

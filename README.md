@@ -108,7 +108,7 @@ kimi-memory-setup --purge-backups
 npx -p kimi-code-memory-mcp-server kimi-memory-setup
 ```
 
-如果目标位置已存在本工具不拥有（例如你自己写的同名 Skill 或 `mcp.json` 中已有的 `kimi-memory` 条目），安装会停下并报告冲突，不会覆盖。此时显式使用 `--force` 才会覆盖，原内容仍会先备份。
+如果目标位置已存在本工具不拥有且会写入的内容（例如 `mcp.json` 中已有的 `kimi-memory` 条目），安装会停下并报告冲突，不会覆盖。此时显式使用 `--force` 才会覆盖，原内容仍会先备份。本工具不再安装或维护 skill，你自己创建的同名 skill 目录会被保留不动。
 
 协议注入支持按项目启用：`kimi-memory-setup --scope workspace` 会把记忆协议写入当前项目目录的 `AGENTS.md`（可提交进版本库），而不影响机器上其他项目；`--scope workspace --undo` 只移除该项目的协议块。
 

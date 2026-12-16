@@ -108,7 +108,7 @@ flowchart TD
 1. **按 session 分组 hits**。只有存在 wire 的 hit 参与 cluster，并复用搜索阶段发现的 wire 路径，不重新发现会话；纯 refined 命中作为独立结果返回。
 2. **扩展 cluster**：对每个命中点，吸收 `cluster_gap_seconds`（默认 90 秒）内的相邻 turn，最多 `max_cluster_size` 个。
 3. **精炼缺失 turn**：cluster 中尚未写入 SQLite 的 turn 会批量传给 `refinedManager.refineTurn()` 并保存。
-4. **保存视图**：`save_view` 默认是 `true`，新视图使用 `search-v2-<32hex>` ID；传 `false` 可执行只读搜索。legacy ID 仍可读取和安全删除。
+4. **保存视图**：`save_view` 默认是 `true`，新视图使用 `search-v2-<32hex>` ID；传 `false`（例如决策守卫检查）会跳过保存视图，但命中的 turns 仍可能被精炼并写入缓存。legacy ID 仍可读取和安全删除。
 5. **返回** `matches`、`clusters`、`matchCount`、`isComplete`、`skippedSessions`、`refinedCount`、`savedViewKey` 等字段。
 
 ### 返回示例
