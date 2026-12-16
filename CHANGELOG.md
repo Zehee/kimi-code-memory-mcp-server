@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-16
+
 ### Changed
 - **tools**: refine all 24 tool descriptions against implementation: literal `search` semantics, `search_context` AND keywords/limits/refinement caps, `tag_theme` requirements, `organize_memories` optional `prepareToken`, `bootstrap_workspace` fresh-session `recentContext`, `load_turn_context` 20-reference cap, `rollback_essence` revision semantics, and more
 - **tools**: rewrite intent hints in tool descriptions (semantic intent + boundaries instead of trigger phrase lists)
@@ -321,5 +323,6 @@ Implements the remediation plan from `docs/architecture-audit-and-remediation.zh
 [0.6.0]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.6.0
 
 [0.6.1]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.6.1
-[Unreleased]: https://github.com/Zehee/kimi-code-memory-mcp-server/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/Zehee/kimi-code-memory-mcp-server/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.7.0
 [0.6.2]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.6.2
