@@ -89,7 +89,7 @@ Restart `kimi web` or the CLI afterwards so the running MCP instance loads the n
 <details>
 <summary>Automatic setup details and source installation</summary>
 
-`kimi-memory-setup` detects `~/.kimi-code`, injects the `AGENTS.md` memory protocol, installs the `memory-manage` skill, and registers the `kimi-memory` server in `mcp.json`.
+`kimi-memory-setup` detects `~/.kimi-code`, injects the `AGENTS.md` memory protocol, and registers the `kimi-memory` server in `mcp.json`. The legacy `memory-manage` skill directory installed by older versions is removed on upgrade when the manifest proves this tool owns it (user-modified copies are kept).
 
 The installation is reversible: every step backs up the original file first and records the written content, whether the target existed before, and the backup location in `~/.kimi-code/memory-setup/manifest.json`. If any step fails, the whole installation is rolled back to its previous state.
 
@@ -182,7 +182,7 @@ For a global install or source build, set `command` to `node` and `args` to the 
 
 > **Native Windows binary**: if a bare `node` / `npx` fails with `spawn ... ENOENT`, set `command` to the executable's absolute path. `kimi-memory-setup` generates absolute paths automatically and is the recommended option.
 
-Keep the server name **`kimi-memory`**, because the injected rules call tools as `mcp__kimi-memory__*`. With `deferred: true`, hosts that support dynamic tools can load the bootstrap tool through `select_tools` on the first turn even when MCP tools are absent from the initial top-level snapshot. Hosts without dynamic loading ignore this field and inject the tools directly. Restart Kimi Code CLI after changing the configuration.
+Keep the server name **`kimi-memory`**, because the injected rules call tools as `mcp__kimi-memory__*`. Hosts expose every MCP tool as `mcp__<server>__<tool>`; this prefix prevents collisions with built-in tools or other MCP servers that use generic names (`search`, `delete`, `move`, etc.), and the injected protocol uses fully qualified names for key calls. Tool descriptions also start with domain anchors (memory, conversation, theme) for reliable selection. With `deferred: true`, hosts that support dynamic tools can load the bootstrap tool through `select_tools` on the first turn even when MCP tools are absent from the initial top-level snapshot. Hosts without dynamic loading ignore this field and inject the tools directly. Restart Kimi Code CLI after changing the configuration.
 
 </details>
 
@@ -281,16 +281,15 @@ Data boundary: the server does not open sensitive files such as `.env` or SSH pr
 </details>
 
 <details>
-<summary>Install the AGENTS.md startup hook and memory skill manually</summary>
+<summary>Install the AGENTS.md startup hook manually</summary>
 
-Automatic setup already performs both steps. For a manual installation:
+Automatic setup already performs this step. For a manual installation:
 
 ```bash
 cp assets/user-agents.md ~/.kimi-code/AGENTS.md
-cp -r skills/memory-manage ~/.kimi-code/skills/memory-manage
 ```
 
-`assets/user-agents.md` is the memory protocol template (it is what `kimi-memory-setup` injects into the marked block of `AGENTS.md`); the repository root `AGENTS.md` holds the development conventions of this repository and must not be copied into a user directory. The skill recognizes memory-related user intent. Keep the MCP server name `kimi-memory` and keep `AGENTS.md` focused on memory-related conventions.
+`assets/user-agents.md` is the memory protocol template (it is what `kimi-memory-setup` injects into the marked block of `AGENTS.md`); the repository root `AGENTS.md` holds the development conventions of this repository and must not be copied into a user directory. Tool intent hints and parameter conventions live in each tool's description, so no separate skill is needed. Keep the MCP server name `kimi-memory` and keep `AGENTS.md` focused on memory-related conventions.
 
 </details>
 

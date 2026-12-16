@@ -8,6 +8,7 @@
  */
 
 import assert from 'assert';
+import crypto from 'crypto';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -32,6 +33,28 @@ function write(p: string, content: string): void {
 
 function exists(p: string): boolean {
   return fs.existsSync(p);
+}
+
+/** Mirrors the manifest directory hash for legacy-skill fixtures. */
+function legacyDirHash(dir: string): string {
+  const hash = crypto.createHash('sha256');
+  const walk = (current: string, prefix: string): string[] => {
+    const out: string[] = [];
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+      const abs = path.join(current, entry.name);
+      if (entry.isDirectory()) out.push(...walk(abs, rel));
+      else out.push(rel);
+    }
+    return out.sort();
+  };
+  for (const rel of walk(dir, '')) {
+    hash.update(rel).update('\u0000');
+    const fileHash =
+      'sha256:' + crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, rel))).digest('hex');
+    hash.update(fileHash).update('\n');
+  }
+  return 'sha256:' + hash.digest('hex');
 }
 
 const USER_AGENTS = '# My own rules\n\nKeep this line untouched.\n';
@@ -65,7 +88,7 @@ async function testFreshInstall(): Promise<void> {
     'AGENTS.md should explain how to load bootstrap during a cold start',
   );
 
-  assert(exists(path.join(skillPath, 'SKILL.md')), 'skill should be installed');
+  assert(!exists(skillPath), 'the legacy skill directory must not be installed');
 
   assert(exists(mcpPath), 'mcp.json should be created');
   const mcp = JSON.parse(read(mcpPath));
@@ -79,7 +102,7 @@ async function testFreshInstall(): Promise<void> {
   assert(exists(manifestPath), 'manifest should be written under KIMI_CODE_HOME');
   const manifest = readSetupManifest(home);
   assert(manifest, 'manifest should be readable');
-  assert.strictEqual(manifest!.entries.length, 3, 'manifest should record 3 targets');
+  assert.strictEqual(manifest!.entries.length, 2, 'manifest should record 2 targets');
   for (const entry of manifest!.entries) {
     assert.strictEqual(entry.existedBefore, false, 'fresh install: nothing existed before');
     assert(entry.installedHash, 'manifest should record the installed content hash');
@@ -110,10 +133,9 @@ async function testInstallPreservesUserFiles(): Promise<void> {
   const manifest = readSetupManifest(home)!;
   const agentsEntry = manifest.entries.find((e) => e.kind === 'agents-md')!;
   const mcpEntry = manifest.entries.find((e) => e.kind === 'mcp-entry')!;
-  const skillEntry = manifest.entries.find((e) => e.kind === 'skill')!;
+  assert.strictEqual(manifest.entries.length, 2, 'manifest should record 2 targets');
   assert.strictEqual(agentsEntry.existedBefore, true, 'AGENTS.md existed before the install');
   assert.strictEqual(mcpEntry.existedBefore, true, 'mcp.json existed before the install');
-  assert.strictEqual(skillEntry.existedBefore, false, 'the skill did not exist before the install');
   assert(agentsEntry.previousHash, 'the previous hash must be recorded');
   assert(mcpEntry.previousHash, 'the previous hash must be recorded');
   assert(agentsEntry.backupPath && exists(agentsEntry.backupPath), 'AGENTS.md must be backed up');
@@ -134,7 +156,7 @@ async function testRepeatedInstallIsIdempotent(): Promise<void> {
   assert.strictEqual(second.warnings.length, 0, 'a second install must not warn');
 
   const manifest = readSetupManifest(home)!;
-  assert.strictEqual(manifest.entries.length, 3, 'manifest should still record 3 targets');
+  assert.strictEqual(manifest.entries.length, 2, 'manifest should still record 2 targets');
 
   const agents = read(path.join(home, 'AGENTS.md'));
   assert.strictEqual(agents.split(INJECT_START).length - 1, 1, 'the block must not be duplicated');
@@ -195,47 +217,26 @@ async function testDryRunWritesNothing(): Promise<void> {
   const result = await runSetup({ kimiCodeHome: home, dryRun: true });
 
   assert.strictEqual(result.dryRun, true, 'result should be flagged as a dry run');
-  assert(result.steps.length >= 3, 'the dry run should describe the planned steps');
+  assert(result.steps.length >= 2, 'the dry run should describe the planned steps');
   assert.strictEqual(fs.readdirSync(home).length, 0, 'a dry run must not write anything');
   assert(!exists(path.join(home, 'memory-setup')), 'a dry run must not write a manifest');
 }
 
-async function testForeignSkillConflicts(): Promise<void> {
+async function testForeignSkillLeftUntouched(): Promise<void> {
   const home = makeHome();
   const foreignSkill = path.join(home, 'skills', 'memory-manage', 'SKILL.md');
   write(foreignSkill, '# a skill I own\n');
 
-  let conflict: SetupConflictError | null = null;
-  try {
-    await runSetup({ kimiCodeHome: home });
-  } catch (err) {
-    conflict = err as SetupConflictError;
-  }
-  assert(conflict instanceof SetupConflictError, 'a foreign skill must raise a conflict');
-  assert(
-    conflict!.conflicts.some((c) => c.kind === 'skill'),
-    'the conflict must point at the skill directory',
-  );
+  const result = await runSetup({ kimiCodeHome: home });
 
-  // The conflict must be detected before anything is written.
-  assert(!exists(path.join(home, 'AGENTS.md')), 'a conflicting install must not touch AGENTS.md');
-  assert(!exists(path.join(home, 'mcp.json')), 'a conflicting install must not touch mcp.json');
-  assert.strictEqual(read(foreignSkill), '# a skill I own\n', 'the foreign skill must be untouched');
-
-  // --force overwrites, but still backs the original up.
-  await runSetup({ kimiCodeHome: home, force: true });
+  assert.strictEqual(result.conflicts.length, 0, 'a user-owned skill must not block setup');
+  assert(exists(path.join(home, 'AGENTS.md')), 'AGENTS.md must be installed');
+  assert(exists(path.join(home, 'mcp.json')), 'mcp.json must be installed');
+  assert.strictEqual(read(foreignSkill), '# a skill I own\n', 'the user skill must be untouched');
   const manifest = readSetupManifest(home)!;
-  const skillEntry = manifest.entries.find((e) => e.kind === 'skill')!;
-  assert.strictEqual(skillEntry.existedBefore, true, 'the foreign skill existed before');
-  assert(skillEntry.backupPath && exists(skillEntry.backupPath), 'the foreign skill must be backed up');
-  assert.strictEqual(
-    read(path.join(skillEntry.backupPath!, 'SKILL.md')),
-    '# a skill I own\n',
-    'the backup must hold the original skill',
-  );
   assert(
-    read(path.join(home, 'skills', 'memory-manage', 'SKILL.md')).includes('memory-manage'),
-    'the bundled skill must be installed',
+    !manifest.entries.some((e) => e.kind === 'skill'),
+    'no skill entry is recorded when no legacy skill was cleaned up',
   );
 }
 
@@ -335,7 +336,7 @@ async function testUndoKeepsUserModifiedContent(): Promise<void> {
 
   await runSetup({ kimiCodeHome: home });
 
-  // The user edits the injected block and the installed skill.
+  // The user edits the injected block and creates their own skill directory.
   write(
     agentsPath,
     read(agentsPath).replace('bootstrap_workspace', 'my_own_bootstrap_hook'),
@@ -355,7 +356,7 @@ async function testUndoKeepsUserModifiedContent(): Promise<void> {
   assert.strictEqual(
     read(path.join(skillPath, 'SKILL.md')),
     '# my own skill version\n',
-    'a user modified skill must be kept',
+    'a user-owned skill must be kept',
   );
   assert(
     undo.warnings.some((w) => w.includes('modified')),
@@ -370,7 +371,7 @@ async function testUndoKeepsUserModifiedContent(): Promise<void> {
 
   const manifest = readSetupManifest(home);
   assert(manifest, 'the manifest must be kept for the modified entries');
-  assert.strictEqual(manifest!.entries.length, 2, 'only the modified entries stay in the manifest');
+  assert.strictEqual(manifest!.entries.length, 1, 'only the modified entries stay in the manifest');
 }
 
 async function testUndoRemovesBlockWhenOnlyOutsideChanged(): Promise<void> {
@@ -485,37 +486,108 @@ async function testRollbackWhenManifestFails(): Promise<void> {
   assert(!exists(path.join(home, 'mcp.json')), 'mcp.json must not survive the rollback');
 }
 
-async function testRollbackRestoresReplacedSkill(): Promise<void> {
+function seedLegacySkill(home: string): {
+  skillDir: string;
+  skillFile: string;
+} {
+  const skillDir = path.join(home, 'skills', 'memory-manage');
+  const skillFile = path.join(skillDir, 'SKILL.md');
+  write(skillFile, '# legacy bundled skill\n');
+  return { skillDir, skillFile };
+}
+
+function appendLegacySkillManifestEntry(home: string, existedBefore: boolean, backupPath: string | null): void {
+  const manifestPath = path.join(home, 'memory-setup', 'manifest.json');
+  const manifest = JSON.parse(read(manifestPath)) as {
+    entries: Array<Record<string, unknown>>;
+  };
+  const skillDir = path.join(home, 'skills', 'memory-manage');
+  const hash = legacyDirHash(skillDir);
+  manifest.entries.push({
+    kind: 'skill',
+    targetPath: skillDir,
+    existedBefore,
+    previousHash: null,
+    installedHash: hash,
+    installedFileHash: hash,
+    backupPath,
+    injectedBlockHash: null,
+    mcpEntryKey: null,
+    originalMode: 'exact',
+    installedAt: new Date().toISOString(),
+  });
+  write(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+}
+
+async function testLegacySkillRemovedOnUpgrade(): Promise<void> {
   const home = makeHome();
-  const agentsPath = path.join(home, 'AGENTS.md');
-  const skillPath = path.join(home, 'skills', 'memory-manage', 'SKILL.md');
-  write(agentsPath, USER_AGENTS);
-  write(skillPath, '# a skill I own\n');
+  await runSetup({ kimiCodeHome: home });
+  const { skillDir } = seedLegacySkill(home);
+  appendLegacySkillManifestEntry(home, false, null);
 
-  let failed = false;
-  try {
-    await runSetup({
-      kimiCodeHome: home,
-      force: true,
-      fault: (op) => {
-        // Fail after the previous skill directory was removed but before the
-        // bundled skill was moved into place.
-        if (op === 'rename:skill') throw new Error('injected failure');
-      },
-    });
-  } catch {
-    failed = true;
-  }
-  assert(failed, 'the injected failure must abort the install');
+  const result = await runSetup({ kimiCodeHome: home });
 
-  assert.strictEqual(read(agentsPath), USER_AGENTS, 'AGENTS.md must be rolled back');
-  assert.strictEqual(read(skillPath), '# a skill I own\n', 'the previous skill must be restored');
-  assert(!exists(path.join(home, 'mcp.json')), 'mcp.json must not be created');
-  assert(!exists(path.join(home, 'memory-setup', 'manifest.json')), 'no manifest must be written');
-  const leftovers = fs
-    .readdirSync(path.join(home, 'skills'))
-    .filter((entry) => entry.includes('staging'));
-  assert.deepStrictEqual(leftovers, [], 'no staging directory must be left behind');
+  assert(!exists(skillDir), 'the owned legacy skill directory must be removed');
+  assert(
+    result.actions.some((a) => a.includes('legacy memory-manage skill')),
+    'the install must report the legacy skill cleanup',
+  );
+  const manifest = readSetupManifest(home)!;
+  assert(!manifest.entries.some((e) => e.kind === 'skill'), 'the skill manifest entry must be dropped');
+}
+
+async function testLegacySkillRestoresPreviousBackup(): Promise<void> {
+  const home = makeHome();
+  await runSetup({ kimiCodeHome: home });
+  const { skillFile } = seedLegacySkill(home);
+  const backupDir = path.join(home, 'memory-setup', 'backups', 'legacy', 'skills', 'memory-manage');
+  write(path.join(backupDir, 'SKILL.md'), '# my original skill\n');
+  appendLegacySkillManifestEntry(home, true, backupDir);
+
+  await runSetup({ kimiCodeHome: home });
+
+  assert.strictEqual(
+    read(skillFile),
+    '# my original skill\n',
+    'the pre-existing user skill must be restored from the legacy backup',
+  );
+}
+
+async function testLegacyModifiedSkillKept(): Promise<void> {
+  const home = makeHome();
+  await runSetup({ kimiCodeHome: home });
+  const { skillDir, skillFile } = seedLegacySkill(home);
+  appendLegacySkillManifestEntry(home, false, null);
+  write(skillFile, '# user modified the legacy skill\n');
+
+  const result = await runSetup({ kimiCodeHome: home });
+
+  assert.strictEqual(
+    read(skillFile),
+    '# user modified the legacy skill\n',
+    'a user-modified legacy skill must be kept',
+  );
+  assert(
+    result.warnings.some((w) => w.includes('modified')),
+    'the install must warn about the modified legacy skill',
+  );
+  const manifest = readSetupManifest(home)!;
+  assert(
+    manifest.entries.some((e) => e.kind === 'skill'),
+    'the kept legacy skill stays in the manifest',
+  );
+  assert(exists(skillDir), 'the skill directory must still exist');
+}
+
+async function testLegacySkillRemovedOnUndo(): Promise<void> {
+  const home = makeHome();
+  await runSetup({ kimiCodeHome: home });
+  const { skillDir } = seedLegacySkill(home);
+  appendLegacySkillManifestEntry(home, false, null);
+
+  await runSetup({ kimiCodeHome: home, undo: true });
+
+  assert(!exists(skillDir), 'undo must remove the owned legacy skill directory');
 }
 
 async function testRollbackKeepsPostInstallAgentEdits(): Promise<void> {
@@ -538,7 +610,7 @@ async function testRollbackKeepsPostInstallAgentEdits(): Promise<void> {
       kimiCodeHome: home,
       force: true,
       fault: (op) => {
-        if (op === 'write:skill') throw new Error('injected failure');
+        if (op === 'write:mcp-entry') throw new Error('injected failure');
       },
     });
   } catch {
@@ -665,7 +737,7 @@ const suites: Array<{ name: string; run: () => Promise<void> }> = [
   { name: 'setup/repeated-install-keeps-original-backup', run: testRepeatedInstallKeepsOriginalBackup },
   { name: 'setup/repeated-install-keeps-user-edits', run: testRepeatedInstallKeepsUserEdits },
   { name: 'setup/dry-run', run: testDryRunWritesNothing },
-  { name: 'setup/foreign-skill-conflict', run: testForeignSkillConflicts },
+  { name: 'setup/foreign-skill-left-untouched', run: testForeignSkillLeftUntouched },
   { name: 'setup/foreign-mcp-entry-conflict', run: testForeignMcpEntryConflicts },
   { name: 'setup/force-reinstall-preserves-user-entry', run: testForceReinstallPreservesUserEntryOnUndo },
   { name: 'setup/undo-restores-original-state', run: testUndoRestoresOriginalState },
@@ -676,7 +748,10 @@ const suites: Array<{ name: string; run: () => Promise<void> }> = [
   { name: 'setup/rollback-on-failure', run: testRollbackOnFailure },
   { name: 'setup/rollback-restores-missing-files', run: testRollbackRestoresMissingFiles },
   { name: 'setup/rollback-when-manifest-fails', run: testRollbackWhenManifestFails },
-  { name: 'setup/rollback-restores-replaced-skill', run: testRollbackRestoresReplacedSkill },
+  { name: 'setup/legacy-skill-removed-on-upgrade', run: testLegacySkillRemovedOnUpgrade },
+  { name: 'setup/legacy-skill-restores-previous-backup', run: testLegacySkillRestoresPreviousBackup },
+  { name: 'setup/legacy-modified-skill-kept', run: testLegacyModifiedSkillKept },
+  { name: 'setup/legacy-skill-removed-on-undo', run: testLegacySkillRemovedOnUndo },
   { name: 'setup/rollback-keeps-post-install-agent-edits', run: testRollbackKeepsPostInstallAgentEdits },
   { name: 'setup/rollback-keeps-unrelated-mcp-edits', run: testRollbackKeepsUnrelatedMcpEdits },
   { name: 'setup/workspace-scope', run: testWorkspaceScope },

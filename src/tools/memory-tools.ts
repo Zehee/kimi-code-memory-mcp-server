@@ -80,8 +80,8 @@ export function createMemoryTools(ctx: Ctx): ToolDefinition[] {
       typeof args.expectedRevision === 'number' && Number.isFinite(args.expectedRevision)
         ? args.expectedRevision
         : undefined;
-    // Content-level CAS, matching the HTTP API: rejected together with
-    // expectedRevision when the stored body hash differs (U-23).
+    // Content-level CAS: enforced independently and combined with
+    // expectedRevision when both are supplied (U-23).
     const expectedContentHash =
       typeof args.expectedContentHash === 'string' && args.expectedContentHash.length > 0
         ? args.expectedContentHash
@@ -192,6 +192,7 @@ export function createMemoryTools(ctx: Ctx): ToolDefinition[] {
             key,
             folder,
             expectedRevision: err.expectedRevision,
+            expectedContentHash: err.expectedContentHash,
             currentRevision: err.currentRevision,
             currentContentHash: err.currentContentHash,
           },
@@ -283,7 +284,9 @@ export function createMemoryTools(ctx: Ctx): ToolDefinition[] {
       const folder = path.dirname(key);
       const entryKey = path.basename(key, '.md');
 
-      if (folderFilter && folder !== folderFilter) continue;
+      if (folderFilter && folder !== folderFilter && !folder.startsWith(`${folderFilter}/`)) {
+        continue;
+      }
 
       const title = value.title || toTitle(entryKey);
       const haystack = `${title}\n${entryKey}`.toLowerCase();
@@ -350,7 +353,9 @@ export function createMemoryTools(ctx: Ctx): ToolDefinition[] {
       if (!key.endsWith('.md')) continue;
       const value = index.index[key];
       const folder = path.dirname(key);
-      if (folderFilter && folder !== folderFilter) continue;
+      if (folderFilter && folder !== folderFilter && !folder.startsWith(`${folderFilter}/`)) {
+        continue;
+      }
       if (tagFilter && (!Array.isArray(value.tags) || !value.tags.includes(tagFilter))) continue;
 
       const filePath = path.join(storeRoot, key);
@@ -718,7 +723,8 @@ export function createMemoryTools(ctx: Ctx): ToolDefinition[] {
   const tools: ToolDefinition[] = [
     {
       name: 'remember',
-      description: 'Write or overwrite a memory entry as a Markdown file with YAML frontmatter.',
+      description:
+        'Create/update a memory entry (Markdown + YAML frontmatter). Use when the user settles durable information (decision, rule, convention, technical choice, interface contract, bug root cause) or asks to remember/save something. Search first to avoid duplicates; do not save temporary debugging, unconfirmed speculation, one-off errors, session-only context, or existing knowledge. Cite sources as `> 来源：memory/<folder>/key`.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -726,51 +732,48 @@ export function createMemoryTools(ctx: Ctx): ToolDefinition[] {
           content: {
             type: 'string',
             description:
-              'Markdown body content. For decisions include rationale, impact, and related files. ' +
-              'For rules include scope and consequence. For knowledge include scenario and related files/interfaces. ' +
-              'For references include URL and relevance. Example decision: "# Use SQLite\\n\\n## Rationale\\n- Single-file deployment\\n- No extra service\\n\\n## Impact\\nAll cache reads/writes go through src/cache.js.\\n\\n## Related files\\nsrc/cache.js, docs/cache.md"',
+              'Markdown body. Decisions: "# <title>\\n\\n## Rationale\\n- ...\\n\\n## Impact\\n...\\n\\n## Related files\\n...". Rules: scope + consequence. Knowledge: scenario + related files/interfaces. References: URL + relevance.',
           },
           folder: {
             type: 'string',
-            description: 'Subfolder under the workspace (default: memory)',
+            description:
+              'Subfolder (default: memory). Conventions: memory/decisions (decision), memory/rules (rule), memory/knowledge (knowledge), memory/reference (reference), notes (scratch, excluded from essence).',
           },
           tags: {
             type: 'array',
             items: { type: 'string' },
             description:
-              'Tags stored in YAML frontmatter. Omit to keep the current tags, pass an empty array to clear them.',
+              'YAML frontmatter tags; include the type tag (decision/rule/knowledge/reference) plus convention/fix/scratch when relevant. Omit to keep; [] clears.',
           },
           themes: {
             type: 'array',
             items: { type: 'string' },
-            description: 'Optional theme names to associate with this memory',
+            description: 'Theme names to associate (creates missing themes).',
           },
           expectedRevision: {
             type: 'number',
-            description:
-              'Optional optimistic concurrency check. The write is rejected when the stored revision differs.',
+            description: 'CAS: reject when stored revision differs (revision from recall/list).',
           },
           expectedContentHash: {
             type: 'string',
             description:
-              'Optional content-level optimistic concurrency check (the contentHash from the previous read/write). The write is rejected when the stored body hash differs.',
+              'Content CAS: reject when stored body hash differs from this contentHash. Works alone or with expectedRevision.',
           },
           sourceRefs: {
             type: 'array',
             items: { type: 'string' },
             description:
-              'Provenance references recorded in frontmatter, e.g. "session-turn:<sessionId>:<turnId>" or a memory path. Omit to keep, empty array to clear.',
+              'Provenance refs in frontmatter (e.g. session-turn:<sessionId>:<turnId> or memory path). Omit to keep; [] clears.',
           },
           supersedes: {
             type: 'array',
             items: { type: 'string' },
-            description:
-              'Memory keys/ids this entry replaces. Omit to keep, empty array to clear.',
+            description: 'Memory keys/ids replaced by this entry. Omit to keep; [] clears.',
           },
           sensitivity: {
             type: 'string',
             enum: ['public', 'workspace', 'private'],
-            description: 'Visibility hint stored in frontmatter.',
+            description: 'Frontmatter metadata label; no access-control effect.',
           },
         },
         required: ['key'],
@@ -779,12 +782,13 @@ export function createMemoryTools(ctx: Ctx): ToolDefinition[] {
     },
     {
       name: 'recall',
-      description: 'Read a memory entry by key and folder.',
+      description:
+        'Read a memory entry by key and folder. Use when the user wants the content of a specific saved memory; use search first if the key is unknown.',
       inputSchema: {
         type: 'object',
         properties: {
           key: { type: 'string', description: 'Memory key' },
-          folder: { type: 'string', description: 'Subfolder (default: memory)' },
+          folder: { type: 'string', description: 'Exact subfolder (default: memory)' },
         },
         required: ['key'],
       },
@@ -792,12 +796,16 @@ export function createMemoryTools(ctx: Ctx): ToolDefinition[] {
     },
     {
       name: 'search',
-      description: 'Case-insensitive keyword search across memory titles and contents.',
+      description:
+        'Literal case-insensitive substring match over titles, keys and bodies of stored entries (memory, notes, essence); tags are not searched. Use to find memories, check duplicates, or before state-changing choices to find prior decisions/rules. For conversation history use mcp__kimi-memory__search_context.',
       inputSchema: {
         type: 'object',
         properties: {
-          query: { type: 'string', description: 'Keyword to search' },
-          folder: { type: 'string', description: 'Limit search to a subfolder' },
+          query: { type: 'string', description: 'Literal substring (spaces matched literally, not split).' },
+          folder: {
+            type: 'string',
+            description: 'Subfolder and its descendants (e.g. memory, memory/decisions).',
+          },
         },
         required: ['query'],
       },
@@ -805,31 +813,40 @@ export function createMemoryTools(ctx: Ctx): ToolDefinition[] {
     },
     {
       name: 'list_tags',
-      description: 'List all tags used in the current workspace.',
+      description:
+        'List all tags used by stored entries in the current workspace. Use when the user wants to see available tags.',
       inputSchema: { type: 'object', properties: {} },
       handler: adaptHandler(handleListTags),
     },
     {
       name: 'list',
-      description: 'List memory entries in the workspace, sorted by most recently updated.',
+      description:
+        'List stored entries (memory, notes, essence) by most recently modified; limit adds a 400-char preview.',
       inputSchema: {
         type: 'object',
         properties: {
-          folder: { type: 'string', description: 'Filter to a specific subfolder' },
-          limit: { type: 'number', description: 'Maximum number of entries to return (default: all)' },
-          tag: { type: 'string', description: 'Filter to entries containing this tag' },
+          folder: {
+            type: 'string',
+            description: 'Subfolder and its descendants (e.g. memory, memory/decisions).',
+          },
+          limit: {
+            type: 'number',
+            description: 'Max entries (default: all); when set, adds a content preview.',
+          },
+          tag: { type: 'string', description: 'Exact tag filter.' },
         },
       },
       handler: adaptHandler(handleList),
     },
     {
       name: 'delete',
-      description: 'Delete a memory entry by key and folder.',
+      description:
+        'Soft-delete a memory entry by key and folder: moves it to trash/ (returns trashPath) and marks theme references deleted; recover with mcp__kimi-memory__restore_memory. Only delete when the user asks.',
       inputSchema: {
         type: 'object',
         properties: {
           key: { type: 'string', description: 'Memory key' },
-          folder: { type: 'string', description: 'Subfolder (default: memory)' },
+          folder: { type: 'string', description: 'Folder of the entry (default: memory)' },
         },
         required: ['key'],
       },
@@ -837,13 +854,14 @@ export function createMemoryTools(ctx: Ctx): ToolDefinition[] {
     },
     {
       name: 'move',
-      description: 'Move a memory entry to another folder, optionally renaming it.',
+      description:
+        'Move a memory entry to another folder, optionally renaming it; fails if the destination exists. Preserves the stable id and updates theme references.',
       inputSchema: {
         type: 'object',
         properties: {
           key: { type: 'string', description: 'Memory key' },
-          folder: { type: 'string', description: 'Source subfolder (default: memory)' },
-          toFolder: { type: 'string', description: 'Destination subfolder' },
+          folder: { type: 'string', description: 'Source folder (default: memory)' },
+          toFolder: { type: 'string', description: 'Destination folder' },
           newKey: { type: 'string', description: 'Optional new key to rename the memory' },
         },
         required: ['key', 'toFolder'],
@@ -853,12 +871,12 @@ export function createMemoryTools(ctx: Ctx): ToolDefinition[] {
     {
       name: 'restore_memory',
       description:
-        'Restore a previously deleted memory from the trash back to its original folder and key. The stable id and revision are preserved and theme references are reactivated.',
+        'Restore the most recent trash copy of a deleted memory to its original folder/key; preserves id/revision and reactivates theme references. Fails if the destination already exists. Use when the user wants to recover a deleted memory.',
       inputSchema: {
         type: 'object',
         properties: {
           key: { type: 'string', description: 'Memory key to restore' },
-          folder: { type: 'string', description: 'Subfolder it was deleted from (default: memory)' },
+          folder: { type: 'string', description: 'Folder it was deleted from (default: memory)' },
         },
         required: ['key'],
       },

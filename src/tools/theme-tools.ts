@@ -231,25 +231,19 @@ export function createThemeTools(ctx: Ctx): ToolDefinition[] {
     {
       name: 'tag_theme',
       description:
-        '仔细分析 turn 内容与 theme 确定相关后，将 turn 挂载到 theme。禁止仅凭关键词匹配挂载；必须确认内容 genuinely belongs to the theme 才可关联。如果 theme 不存在会自动创建。',
+        'Attach conversation turns (sessionId+turnId) and/or memory entries (memoryKey) to a theme — at least one required. Themes are semantic groups, not keyword tags: analyze content and attach only what genuinely belongs; never match by keywords alone. Creates missing themes; deduplicates existing associations.',
       inputSchema: {
         type: 'object',
         properties: {
-          theme: {
-            type: 'string',
-            description: 'Theme identifier. A theme is a semantic group, not a keyword tag.',
-          },
+          theme: { type: 'string', description: 'Theme identifier (semantic group).' },
           sessionId: {
             type: 'string',
-            description: 'Optional session id of a conversation turn to attach',
+            description: 'Turn reference: session id (requires turnId).',
           },
-          turnId: { type: 'number', description: 'Optional turn id within the session' },
-          memoryKey: { type: 'string', description: 'Optional memory key to attach' },
-          memoryFolder: { type: 'string', description: 'Optional memory folder (default: memory)' },
-          memoryTitle: {
-            type: 'string',
-            description: 'Optional display title for the memory reference',
-          },
+          turnId: { type: 'number', description: 'Turn reference: turn id (requires sessionId).' },
+          memoryKey: { type: 'string', description: 'Memory key to attach.' },
+          memoryFolder: { type: 'string', description: 'Memory folder (default: memory).' },
+          memoryTitle: { type: 'string', description: 'Optional display title for the memory reference.' },
         },
         required: ['theme'],
       },
@@ -258,14 +252,15 @@ export function createThemeTools(ctx: Ctx): ToolDefinition[] {
     {
       name: 'trace_theme',
       description:
-        'Trace the evolution of a theme across sessions and memories. Returns associated turns and memories sorted by time.',
+        'Trace a theme timeline: returns associated turns and memories sorted by time. Use when the user wants to see how a topic evolved across sessions.',
       inputSchema: {
         type: 'object',
         properties: {
-          theme: { type: 'string', description: 'Theme identifier' },
+          theme: { type: 'string', description: 'Theme identifier.' },
           includeTurnContent: {
             type: 'boolean',
-            description: 'If true, load full turn content from wire.jsonl (default: false)',
+            description:
+              'If true, also load full turn content and refined summary from conversation history (default: false).',
           },
         },
         required: ['theme'],
@@ -274,17 +269,19 @@ export function createThemeTools(ctx: Ctx): ToolDefinition[] {
     },
     {
       name: 'list_themes',
-      description: 'List all theme identifiers stored in the current workspace.',
+      description:
+        'List all theme identifiers in the current workspace. Use when the user wants to see existing themes.',
       inputSchema: { type: 'object', properties: {} },
       handler: adaptHandler(handleListThemes),
     },
     {
       name: 'delete_theme',
-      description: 'Delete a theme association file. This does not delete the refined turns or memories referenced by the theme.',
+      description:
+        'Delete a theme association file; referenced turns and memories are not deleted. Use when the user wants to remove a theme.',
       inputSchema: {
         type: 'object',
         properties: {
-          theme: { type: 'string', description: 'Theme identifier to delete' },
+          theme: { type: 'string', description: 'Theme identifier to delete.' },
         },
         required: ['theme'],
       },
@@ -293,23 +290,23 @@ export function createThemeTools(ctx: Ctx): ToolDefinition[] {
     {
       name: 'refine_session_turns',
       description:
-        'Read a session wire.jsonl and generate Refined Turn Summaries. Output is written to refined/<sessionId>.jsonl.',
+        'Generate refined turn summaries for a session (stored in refined.sqlite). Usually unnecessary: mcp__kimi-memory__search_context auto-refines matches and the background indexer refines lazily.',
       inputSchema: {
         type: 'object',
         properties: {
           sessionId: {
             type: 'string',
-            description: 'Session identifier (default: current session)',
+            description: 'Session identifier (default: current session).',
           },
-          session_id: { type: 'string', description: 'Alias for sessionId' },
+          session_id: { type: 'string', description: 'Alias for sessionId.' },
           turnIds: {
             type: 'array',
             items: { type: 'number' },
-            description: 'Optional list of turnIds to refine',
+            description: 'Optional turn ids to refine.',
           },
           limit: {
             type: 'number',
-            description: 'Optional limit: refine only the most recent N turns',
+            description: 'Refine only the most recent N turns.',
           },
         },
       },

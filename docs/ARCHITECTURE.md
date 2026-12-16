@@ -84,7 +84,7 @@ This document explains how Kimi Code Memory MCP Server is structured, how data f
 | `src/maintenance.ts`          | Doctor reports, mirrored exports, backups and retention pruning.                                                                |
 | `src/purge.ts`                | Explicit derived-data purge with workspace-scoped safety checks.                                                                |
 | `src/utils/metrics.ts`        | Content-free counters, gauges, health and timing metrics.                                                                       |
-| `src/setup.ts`                | Installs and removes the Kimi Code integration (`AGENTS.md`, skill, `mcp.json`) with an install manifest, backups and rollback. |
+| `src/setup.ts`                | Installs and removes the Kimi Code integration (`AGENTS.md`, `mcp.json`) with an install manifest, backups and rollback; also cleans up the legacy skill directory. |
 | `src/utils/frontmatter.ts`    | YAML frontmatter parser and serializer.                                                                                         |
 | `src/utils/paths.ts`          | Path helpers and storage root resolution.                                                                                       |
 | `src/utils/validation.ts`     | Input sanitization (`sanitizeKey`, `sanitizeFolder`).                                                                           |
@@ -129,13 +129,14 @@ This document explains how Kimi Code Memory MCP Server is structured, how data f
 
 ## Installation Ownership
 
-`kimi-memory-setup` changes three targets in the Kimi Code home directory:
+`kimi-memory-setup` changes two targets in the Kimi Code home directory:
 
-| Target                 | What is written                                                                                            | Ownership check                                           |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `AGENTS.md`            | The memory protocol, between `<!-- KIMI-MEMORY-INJECTED-START -->` and `<!-- KIMI-MEMORY-INJECTED-END -->` | The block must still match the one this tool wrote        |
-| `skills/memory-manage` | The bundled skill directory                                                                                | The content hash of the directory must match the manifest |
-| `mcp.json`             | The `mcpServers.kimi-memory` entry                                                                         | The canonical JSON of the entry must match the manifest   |
+| Target      | What is written                                                                                            | Ownership check                                    |
+| ----------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `AGENTS.md` | The memory protocol, between `<!-- KIMI-MEMORY-INJECTED-START -->` and `<!-- KIMI-MEMORY-INJECTED-END -->` | The block must still match the one this tool wrote |
+| `mcp.json`  | The `mcpServers.kimi-memory` entry                                                                         | The canonical JSON of the entry must match the manifest |
+
+Older versions also installed `skills/memory-manage`. That skill is no longer part of the integration: installs remove a legacy directory only when the manifest records it and its content hash still matches (restoring any pre-existing backup), and keep directories the user modified. `--undo` still handles legacy `skill` manifest entries.
 
 Every install is recorded in `<KIMI_CODE_HOME>/memory-setup/manifest.json`: the content hash of what was written, whether the target existed before, and the location of the backup. The previous content is copied to `<KIMI_CODE_HOME>/memory-setup/backups/` before anything is overwritten, and a failing step rolls the whole install back to the original state.
 

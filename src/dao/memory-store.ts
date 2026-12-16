@@ -135,25 +135,30 @@ export interface MemoryReadDetail {
 
 /** Raised when an optimistic concurrency check fails. */
 export class RevisionConflictError extends Error {
-  readonly expectedRevision: number;
+  readonly expectedRevision: number | undefined;
+  readonly expectedContentHash: string | undefined;
   readonly currentRevision: number;
   readonly currentContentHash: string;
   readonly key: string;
   readonly folder: string;
 
   constructor(params: {
-    expectedRevision: number;
+    expectedRevision?: number;
+    expectedContentHash?: string;
     currentRevision: number;
     currentContentHash: string;
     key: string;
     folder: string;
   }) {
-    super(
-      `Revision conflict for ${params.folder}/${params.key}: expected revision ` +
-        `${params.expectedRevision}, current revision is ${params.currentRevision}`,
-    );
+    const revisionMismatch =
+      params.expectedRevision !== undefined && params.expectedRevision !== params.currentRevision;
+    const expectation = revisionMismatch
+      ? `expected revision ${params.expectedRevision}, current revision is ${params.currentRevision}`
+      : `content hash mismatch, current revision is ${params.currentRevision}`;
+    super(`Revision conflict for ${params.folder}/${params.key}: ${expectation}`);
     this.name = 'RevisionConflict';
     this.expectedRevision = params.expectedRevision;
+    this.expectedContentHash = params.expectedContentHash;
     this.currentRevision = params.currentRevision;
     this.currentContentHash = params.currentContentHash;
     this.key = params.key;
@@ -343,28 +348,28 @@ export class MemoryStore {
       ? this.ensureIdentity(existing)
       : { id: this.generateMemoryId(), revision: 0, contentHash: '' };
 
-    if (options.expectedRevision !== undefined) {
-      if (options.expectedRevision !== current.revision) {
-        throw new RevisionConflictError({
-          expectedRevision: options.expectedRevision,
-          currentRevision: current.revision,
-          currentContentHash: current.contentHash,
-          key: safeKey,
-          folder,
-        });
-      }
-      if (
-        options.expectedContentHash !== undefined &&
-        options.expectedContentHash !== current.contentHash
-      ) {
-        throw new RevisionConflictError({
-          expectedRevision: options.expectedRevision,
-          currentRevision: current.revision,
-          currentContentHash: current.contentHash,
-          key: safeKey,
-          folder,
-        });
-      }
+    if (options.expectedRevision !== undefined && options.expectedRevision !== current.revision) {
+      throw new RevisionConflictError({
+        expectedRevision: options.expectedRevision,
+        expectedContentHash: options.expectedContentHash,
+        currentRevision: current.revision,
+        currentContentHash: current.contentHash,
+        key: safeKey,
+        folder,
+      });
+    }
+    if (
+      options.expectedContentHash !== undefined &&
+      options.expectedContentHash !== current.contentHash
+    ) {
+      throw new RevisionConflictError({
+        expectedRevision: options.expectedRevision,
+        expectedContentHash: options.expectedContentHash,
+        currentRevision: current.revision,
+        currentContentHash: current.contentHash,
+        key: safeKey,
+        folder,
+      });
     }
 
     const now = new Date().toISOString();

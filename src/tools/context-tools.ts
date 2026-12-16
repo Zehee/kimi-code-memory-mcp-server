@@ -735,7 +735,7 @@ export function createContextTools(ctx: Ctx): ToolDefinition[] {
     {
       name: 'load_more_context',
       description:
-        'Load older conversation rounds from the active wire.jsonl, summarized, before a given turn id.',
+        'Load older conversation rounds (compact summaries: truncated user/agent text + action names) before a given turn id from the current session.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -745,7 +745,7 @@ export function createContextTools(ctx: Ctx): ToolDefinition[] {
           },
           limit: {
             type: 'number',
-            description: 'Maximum number of older rounds to return.',
+            description: 'Max older rounds to return (default 5).',
           },
         },
         required: ['before_turn_id'],
@@ -755,43 +755,51 @@ export function createContextTools(ctx: Ctx): ToolDefinition[] {
     {
       name: 'search_context',
       description:
-        "Search conversation rounds across all workspace session wires by keywords and optional date range. Default detail: 'normal' keeps output within ~6000 chars. Use detail: 'compact' for a quick overview (no match text, no cluster members). Use detail: 'full' when you need full match text and all cluster members.",
+        'Search past conversation rounds in all workspace sessions (including current). Every whitespace-separated keyword must match (AND, case-insensitive) across user text, agent text and action names. Use for history questions, theme tracing and decision-guard checks. Matches are clustered by time and auto-refined (max 200 turns/request; the rest via background indexer) — do not call mcp__kimi-memory__refine_session_turns separately. Partial scans return isComplete:false + nextCursor; totalMatches only on complete first pages.',
       inputSchema: {
         type: 'object',
         properties: {
-          query: { type: 'string', description: 'Keywords to search for in conversation rounds' },
-          date_from: { type: 'string', description: 'Optional start date in YYYY-MM-DD format' },
-          date_to: { type: 'string', description: 'Optional end date in YYYY-MM-DD format' },
-          limit: { type: 'number', description: 'Maximum number of matching rounds to return' },
+          query: { type: 'string', description: 'Whitespace-separated keywords; every term must match.' },
+          date_from: {
+            type: 'string',
+            description: 'Optional inclusive start date (YYYY-MM-DD, UTC).',
+          },
+          date_to: {
+            type: 'string',
+            description: 'Optional inclusive end date (YYYY-MM-DD, UTC).',
+          },
+          limit: {
+            type: 'number',
+            description:
+              'Max matching rounds (default 10, max 100); clusters/refinement cover returned matches only.',
+          },
           cursor: {
             type: 'string',
-            description:
-              'Resume from the nextCursor returned by a previous partial search. Cursor pages do not report a global totalMatches.',
+            description: 'nextCursor to resume a partial scan; cursor pages omit totalMatches.',
           },
           cluster_gap_seconds: {
             type: 'number',
-            description:
-              '相邻 turn 被归为同一「簇」的最大时间间隔（秒）。一个簇代表一段连续的讨论或决策。默认 90 秒；协作节奏慢可适当调大，话题切换快则调小。',
+            description: 'Max seconds between adjacent turns in a cluster (default 90).',
           },
           max_cluster_size: {
             type: 'number',
-            description: '单个 cluster 最多包含的 turn 数，防止连续讨论过长时上下文爆炸。默认 15。',
+            description: 'Max turns per cluster (min 2, default 15).',
           },
           detail: {
             type: 'string',
             enum: ['compact', 'normal', 'full'],
             description:
-              "Output detail level. 'normal' (default) returns truncated text and cluster members within the output budget. 'compact' returns only references/counts. 'full' disables the budget and returns longer text.",
+              "'normal' (default): truncated text + cluster members within max_output_chars. 'compact': references/counts only. 'full': untruncated user/agent text, no output budget.",
           },
           max_output_chars: {
             type: 'number',
             description:
-              'Maximum output length in characters for normal mode. Default 6000. Ignored in compact/full.',
+              'Normal-mode output budget in chars (min 500, default 6000); ignored in compact/full.',
           },
           save_view: {
             type: 'boolean',
             description:
-              'Persist this search as a search view. Default true. Set false for read-only guard checks so the search does not create state.',
+              'Persist as a reusable view (default true). false skips saving views for decision-guard checks; matches may still be refined/cached.',
           },
         },
         required: ['query'],
@@ -801,11 +809,11 @@ export function createContextTools(ctx: Ctx): ToolDefinition[] {
     {
       name: 'list_search_views',
       description:
-        'List saved search views. Each view records the clusters discovered by a previous search_context call. Use these views as candidate sets before creating or extending a theme.',
+        'List saved search views (candidate cluster sets saved by earlier mcp__kimi-memory__search_context calls). Use before creating or extending a theme with mcp__kimi-memory__tag_theme.',
       inputSchema: {
         type: 'object',
         properties: {
-          limit: { type: 'number', description: 'Maximum number of recent views to return' },
+          limit: { type: 'number', description: 'Max recent views to return (default 20).' },
         },
       },
       handler: adaptHandler(handleListSearchViews),
@@ -813,7 +821,7 @@ export function createContextTools(ctx: Ctx): ToolDefinition[] {
     {
       name: 'delete_search_view',
       description:
-        'Delete a saved search view. Set deleteRefinedTurns to true to also remove the refined rows referenced only by this view. This invalidates the current cache rather than creating a tombstone: the background indexer will rebuild missing rows from the wire on a later pass. Rows still referenced by another search view or by a theme are kept and reported as skippedSharedRefinedTurns.',
+        'Delete a saved search view. With deleteRefinedTurns=true, also delete refined turns referenced only by this view; rows shared with another view or a theme are kept and reported as skippedSharedRefinedTurns. Missing rows may be rebuilt later by the background indexer.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -824,7 +832,7 @@ export function createContextTools(ctx: Ctx): ToolDefinition[] {
           },
           deleteRefinedTurns: {
             type: 'boolean',
-            description: 'If true, also delete all refined turns referenced by this view.',
+            description: 'If true, also delete refined turns referenced only by this view.',
           },
         },
         required: ['key'],
@@ -834,14 +842,13 @@ export function createContextTools(ctx: Ctx): ToolDefinition[] {
     {
       name: 'load_turn_context',
       description:
-        'Load the full detailed content of specific conversation turns by sessionId and turnId.',
+        'Load full detailed content (user, agent, actions) of conversation turns by sessionId+turnId; max 20 references per call, missing turns listed in notFound.',
       inputSchema: {
         type: 'object',
         properties: {
           references: {
             type: 'array',
-            description:
-              'Array of { sessionId, turnId } references identifying the conversation rounds to load',
+            description: 'Array of { sessionId, turnId } references.',
             items: {
               type: 'object',
               properties: {

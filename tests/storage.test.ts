@@ -451,6 +451,47 @@ const suites: Array<{ name: string; run: () => Promise<void> }> = [
       const content = store.read('memory/decisions', 'cas');
       assert.strictEqual(content?.content, 'v2', 'a conflicting write must not overwrite');
 
+      // Content-hash CAS works on its own, without expectedRevision.
+      const third = store.writeWithResult('memory/decisions', 'cas', 'v3', undefined, {
+        expectedContentHash: second.contentHash,
+      });
+      assert.strictEqual(third.revision, 3, 'matching content hash allows the write');
+      assert.throws(
+        () =>
+          store.writeWithResult('memory/decisions', 'cas', 'v4', undefined, {
+            expectedContentHash: second.contentHash,
+          }),
+        (err: unknown) => {
+          assert(err instanceof RevisionConflictError, 'a stale content hash must conflict');
+          assert.strictEqual(err.expectedRevision, undefined);
+          assert.strictEqual(err.currentRevision, 3);
+          assert.strictEqual(err.currentContentHash, hashContent('v3'));
+          return true;
+        },
+      );
+      assert.throws(
+        () =>
+          store.writeWithResult('memory/decisions', 'cas', 'v4', undefined, {
+            expectedRevision: third.revision,
+            expectedContentHash: second.contentHash,
+          }),
+        (err: unknown) => {
+          assert(err instanceof RevisionConflictError, 'both checks apply when both are supplied');
+          assert.strictEqual(err.expectedRevision, third.revision);
+          assert.strictEqual(err.currentContentHash, hashContent('v3'));
+          assert(
+            err.message.includes('content hash mismatch'),
+            'hash-only mismatch must not be reported as a revision mismatch',
+          );
+          return true;
+        },
+      );
+      assert.strictEqual(
+        store.read('memory/decisions', 'cas')?.content,
+        'v3',
+        'content-hash conflicts must not overwrite',
+      );
+
       for (const [key, body, normalized] of [
         ['leading-newline', '\n\nbody', 'body'],
         ['crlf-body', 'first\r\nsecond', 'first\nsecond'],

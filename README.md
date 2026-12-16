@@ -90,7 +90,7 @@ kimi-memory-setup --force
 <details>
 <summary>自动配置详情与源码安装</summary>
 
-`kimi-memory-setup` 会检测 `~/.kimi-code`，注入 `AGENTS.md` 记忆协议、安装 `memory-manage` Skill，并在 `mcp.json` 中注册 `kimi-memory` 服务器。
+`kimi-memory-setup` 会检测 `~/.kimi-code`，注入 `AGENTS.md` 记忆协议，并在 `mcp.json` 中注册 `kimi-memory` 服务器。旧版本安装过的 `memory-manage` Skill 目录会在升级时按 manifest 归属自动清理（用户修改过的会保留）。
 
 安装是可逆的：每一步都会先备份原文件，并把写入内容、安装前是否已存在、备份位置写入 `~/.kimi-code/memory-setup/manifest.json`；任一步失败都会整体回滚到安装前的状态。
 
@@ -181,7 +181,7 @@ npm run build
 
 > **Windows 原生二进制注意**：如果裸 `node` / `npx` 报 `spawn ... ENOENT`，请将 `command` 换成可执行文件的绝对路径。`kimi-memory-setup` 会自动生成绝对路径，推荐优先使用。
 
-服务器名称必须保留为 **`kimi-memory`**，因为注入的规则通过 `mcp__kimi-memory__*` 调用工具。`deferred: true` 让支持动态工具的宿主在首轮通过 `select_tools` 加载启动工具，避免 MCP 尚未进入顶层快照时无法 bootstrap；不支持动态加载的宿主会忽略该字段并直接注入工具。修改后重启 Kimi Code CLI。
+服务器名称必须保留为 **`kimi-memory`**，因为注入的规则通过 `mcp__kimi-memory__*` 调用工具。宿主以 `mcp__<server>__<tool>` 暴露全部 MCP 工具，这个前缀同时避免与其他 MCP 服务器或内置工具的通用名（如 `search`、`delete`、`move`）冲突；注入协议中对关键调用使用全限定名，工具描述也以 memory / conversation / theme 等领域词开头便于选择。`deferred: true` 让支持动态工具的宿主在首轮通过 `select_tools` 加载启动工具，避免 MCP 尚未进入顶层快照时无法 bootstrap；不支持动态加载的宿主会忽略该字段并直接注入工具。修改后重启 Kimi Code CLI。
 
 </details>
 
@@ -280,16 +280,15 @@ workspace-a1b2c3d4/
 </details>
 
 <details>
-<summary>手动安装 AGENTS.md 启动钩子与记忆 Skill</summary>
+<summary>手动安装 AGENTS.md 启动钩子</summary>
 
-自动 setup 已包含这两步；仅手动安装时需要：
+自动 setup 已包含这一步；仅手动安装时需要：
 
 ```bash
 cp assets/user-agents.md ~/.kimi-code/AGENTS.md
-cp -r skills/memory-manage ~/.kimi-code/skills/memory-manage
 ```
 
-`assets/user-agents.md` 是记忆协议模板（`kimi-memory-setup` 会把它注入 `AGENTS.md` 的标记区块中）；仓库根目录的 `AGENTS.md` 是本仓库自身的开发约定，不要复制到用户目录。Skill 负责识别用户的记忆相关意图。请确保 MCP 服务器注册名为 `kimi-memory`，并保持 `AGENTS.md` 只包含记忆相关约定。
+`assets/user-agents.md` 是记忆协议模板（`kimi-memory-setup` 会把它注入 `AGENTS.md` 的标记区块中）；仓库根目录的 `AGENTS.md` 是本仓库自身的开发约定，不要复制到用户目录。工具的意图说明与参数约定已写在各自描述里，不再需要单独的 Skill。请确保 MCP 服务器注册名为 `kimi-memory`，并保持 `AGENTS.md` 只包含记忆相关约定。
 
 </details>
 

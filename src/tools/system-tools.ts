@@ -616,39 +616,37 @@ export function createSystemTools(ctx: Ctx): ToolDefinition[] {
   const tools: ToolDefinition[] = [
     {
       name: 'get_current_workspace',
-      description: 'Return the current cwd, workspace id and store path.',
+      description:
+        'Return the current memory workspace cwd, workspaceId and storePath. Use when workspace/store locations are needed.',
       inputSchema: { type: 'object', properties: {} },
       handler: adaptHandler(handleGetCurrentWorkspace),
     },
     {
       name: 'open_memory_dashboard',
       description:
-        'Opens the memory dashboard in the default browser. Starts the dashboard server if it is not already running.',
+        'Open the memory dashboard in the default browser; starts the dashboard server if not running. Use when the user wants the dashboard UI.',
       inputSchema: { type: 'object', properties: {} },
       handler: adaptHandler(handleOpenDashboard),
     },
     {
       name: 'organize_memories',
       description:
-        'Two-stage workspace memory organizer. Empty call returns existing essence + pending memory files + rules. Call with content to store the organized essence.md.',
+        'Two-stage workspace memory essence organizer: an empty call (prepare) returns existing essence, all memory/ entries (notes excluded), rules, 15 KB recommended cap and prepareToken; call with content to store essence.md. Pass prepareToken to reject stale writes (conflict → re-prepare); omitting it skips the drift check.',
       inputSchema: {
         type: 'object',
         properties: {
           content: {
             type: 'string',
-            description:
-              'Organized essence Markdown body. Key facts should cite sources inline using `> 来源：memory/<folder>/key`.',
+            description: 'Organized essence Markdown body. Cite sources as `> 来源：memory/<folder>/key`.',
           },
           sources: {
             type: 'array',
             items: { type: 'string' },
-            description:
-              'Optional list of memory/ keys incorporated into the essence, returned in the tool result for tracking.',
+            description: 'Optional memory/ keys incorporated into the essence, echoed for tracking.',
           },
           prepareToken: {
             type: 'string',
-            description:
-              'Token returned by the prepare stage. Store rejects with a conflict when the essence or memory files changed since prepare.',
+            description: 'Token from prepare; stale sources return conflict. Optional (omitted skips the check).',
           },
         },
       },
@@ -657,13 +655,13 @@ export function createSystemTools(ctx: Ctx): ToolDefinition[] {
     {
       name: 'rollback_essence',
       description:
-        'Restore a previous essence version from essence/history/. Without arguments restores the newest archive; pass revision to pick one. The current version is archived first, so a rollback is itself rollbackable.',
+        'Restore an archived essence version from essence/history/. Without arguments restores the newest archive; revision selects an older archived revision (must be < current). The current version is archived first and the restored file gets revision current+1, so a rollback is itself rollbackable. Use when the user wants to roll back the essence.',
       inputSchema: {
         type: 'object',
         properties: {
           revision: {
             type: 'number',
-            description: 'Specific essence revision to restore (defaults to the newest archive).',
+            description: 'Archived essence revision to restore (older than current; default: newest).',
           },
         },
       },
@@ -672,13 +670,13 @@ export function createSystemTools(ctx: Ctx): ToolDefinition[] {
     {
       name: 'sync_workspace_index',
       description:
-        'Reconciles index.json with the filesystem. Empty call scans and reports mismatches. Call with folderComments to set folder descriptions.',
+        'Reconcile the memory index.json with the filesystem and report mismatches, errors and folders needing comments. folderComments sets folder descriptions (keys may omit the trailing slash). Use when the memory index looks stale or the user wants to sync/rebuild it.',
       inputSchema: {
         type: 'object',
         properties: {
           folderComments: {
             type: 'object',
-            description: 'Optional map of folder paths to comments.',
+            description: 'Map of folder path to comment; trailing slash is optional.',
           },
         },
       },
@@ -687,22 +685,22 @@ export function createSystemTools(ctx: Ctx): ToolDefinition[] {
     {
       name: 'bootstrap_workspace',
       description:
-        'Session bootstrap: loads workspace context, essence, notes refs, and a memory index tree with recent changes marked [new].',
+        'Memory session bootstrap: call once at the start of each new session before answering or acting. Reconciles the memory index and returns workspace, sessionIdentity, recentContext, essence, memoryIndexTree ([new] = recent changes), notesRefs and indexIssues. recentContext loads only for a new session (<=1 turn) unless force=true. identityAssumed=true means low-confidence mapped/mtime identity: do not rely on recentContext for destructive actions.',
       inputSchema: {
         type: 'object',
         properties: {
           detailed_rounds: {
             type: 'number',
-            description: 'Number of most recent rounds to return in full detail.',
+            description: 'Rounds returned in full detail in recentContext (default 3).',
           },
           summary_rounds: {
             type: 'number',
-            description: 'Number of preceding rounds to return as summaries.',
+            description: 'Preceding rounds returned as summaries (default 2).',
           },
           force: {
             type: 'boolean',
             description:
-              'If true, return recent context even when the current session already has turns.',
+              'If true, load recentContext even when the current session already has turns.',
           },
         },
       },

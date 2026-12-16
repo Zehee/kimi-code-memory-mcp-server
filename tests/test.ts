@@ -286,6 +286,59 @@ async function testSearch() {
     );
     assert(result.items.length >= 1);
     assert(result.items.some((i: { key: string }) => i.key === 'searchable-item'));
+
+    await client.callTool({
+      name: 'remember',
+      arguments: {
+        key: 'nested-search-item',
+        folder: 'memory/decisions',
+        content: 'Nested folder search marker nested_filter_marker.',
+        tags: ['decision'],
+      },
+    });
+    await client.callTool({
+      name: 'remember',
+      arguments: {
+        key: 'notes-search-item',
+        folder: 'notes',
+        content: 'Notes search marker nested_filter_marker.',
+        tags: ['scratch'],
+      },
+    });
+    const parentSearch = parseJsonResult(
+      await client.callTool({
+        name: 'search',
+        arguments: { query: 'nested_filter_marker', folder: 'memory' },
+      }),
+    );
+    assert(
+      parentSearch.items.some((i: { key: string }) => i.key === 'nested-search-item'),
+      'search on memory must include nested memory/decisions entries',
+    );
+    assert(
+      !parentSearch.items.some((i: { key: string }) => i.key === 'notes-search-item'),
+      'search on memory must exclude notes/ entries',
+    );
+    const nestedSearch = parseJsonResult(
+      await client.callTool({
+        name: 'search',
+        arguments: { query: 'nested_filter_marker', folder: 'memory/decisions' },
+      }),
+    );
+    assert(
+      nestedSearch.items.some((i: { key: string }) => i.key === 'nested-search-item'),
+      'search on a nested folder must include its entries',
+    );
+    const notesSearch = parseJsonResult(
+      await client.callTool({
+        name: 'search',
+        arguments: { query: 'nested_filter_marker', folder: 'notes' },
+      }),
+    );
+    assert(
+      notesSearch.items.some((i: { key: string }) => i.key === 'notes-search-item'),
+      'search on notes must include notes entries',
+    );
   });
 }
 
@@ -297,6 +350,21 @@ async function testListAndTags() {
 
     const tagsResult = parseJsonResult(await client.callTool({ name: 'list_tags', arguments: {} }));
     assert(Array.isArray(tagsResult.tags));
+
+    const memoryList = parseJsonResult(
+      await client.callTool({ name: 'list', arguments: { folder: 'memory' } }),
+    );
+    assert(
+      memoryList.items.some((i: { folder: string }) => i.folder === 'memory/decisions'),
+      'list on memory must include descendant folders',
+    );
+    const notesList = parseJsonResult(
+      await client.callTool({ name: 'list', arguments: { folder: 'notes' } }),
+    );
+    assert(
+      notesList.items.every((i: { folder: string }) => i.folder === 'notes'),
+      'list on notes must stay inside notes/',
+    );
   });
 }
 
@@ -1108,7 +1176,7 @@ async function testSetupIntegration() {
 
     assert(fs.existsSync(agentsMdPath));
     assert(fs.existsSync(mcpJsonPath));
-    assert(fs.existsSync(skillPath));
+    assert(!fs.existsSync(skillPath));
 
     const agentsContent = fs.readFileSync(agentsMdPath, 'utf8');
     assert(agentsContent.includes('<!-- KIMI-MEMORY-INJECTED-START -->'));

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **tools**: refine all 24 tool descriptions against implementation: literal `search` semantics, `search_context` AND keywords/limits/refinement caps, `tag_theme` requirements, `organize_memories` optional `prepareToken`, `bootstrap_workspace` fresh-session `recentContext`, `load_turn_context` 20-reference cap, `rollback_essence` revision semantics, and more
+- **tools**: rewrite intent hints in tool descriptions (semantic intent + boundaries instead of trigger phrase lists)
+- **setup**: slim the injected `AGENTS.md` memory protocol to a concise English intent-based protocol covering startup, cross-tool flows and red lines; tool-local conventions stay in tool descriptions
+- **setup**: reference memory tools by fully qualified `mcp__kimi-memory__<tool>` names in the injected protocol and add domain anchors to tool descriptions to avoid collisions with built-in or other MCP tools
+- **setup**: stop installing the `memory-manage` skill directory; remove legacy owned copies on upgrade and keep user-modified ones
+
+### Fixed
+- **memory**: `expectedContentHash` CAS is now enforced independently of `expectedRevision`; both checks apply when supplied together
+- **memory**: `search` and `list` folder filters now include descendant subfolders (e.g. `folder="memory"` covers `memory/decisions`) so the decision-guard query works as documented
+- **release**: remove the deleted `skills/memory-manage/SKILL.md` from the required package file list and forbid shipping `skills/`
+
 ## [0.6.2] - 2026-12-15
 
 ### Fixed

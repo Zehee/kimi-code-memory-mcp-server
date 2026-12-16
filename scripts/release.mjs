@@ -230,7 +230,6 @@ const PACK_REQUIRED_FILES = [
   'dist/server.js',
   'dist/setup-cli.js',
   'assets/user-agents.md',
-  'skills/memory-manage/SKILL.md',
 ];
 
 const PACK_FORBIDDEN_PREFIXES = [
@@ -240,6 +239,7 @@ const PACK_FORBIDDEN_PREFIXES = [
   '.codegraph/',
   '.kimi-code/',
   'memory/',
+  'skills/',
   'dist-tests/',
 ];
 

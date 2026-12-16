@@ -3,8 +3,10 @@
  *
  * This module modifies the user's Kimi Code home directory:
  *   - ~/.kimi-code/AGENTS.md      (injected memory protocol block)
- *   - ~/.kimi-code/skills/memory-manage
  *   - ~/.kimi-code/mcp.json       (kimi-memory server entry)
+ *
+ * Older versions also installed ~/.kimi-code/skills/memory-manage; installs
+ * now remove that legacy directory when the manifest proves this tool owns it.
  *
  * Installation is reversible:
  *   1. preflight   — validate every target and detect ownership conflicts
@@ -38,6 +40,7 @@ const MANIFEST_FILE_NAME = 'manifest.json';
 const BACKUP_DIR_NAME = 'backups';
 const MANIFEST_SCHEMA_VERSION = 1;
 
+/** `skill` is legacy-only: read for removing/migrating older installs. */
 export type SetupStepKind = 'agents-md' | 'skill' | 'mcp-entry';
 
 export type SetupStepAction =
@@ -68,7 +71,7 @@ export interface SetupConflict {
 export interface SetupOptions {
   /** Preview changes without writing anything. */
   dryRun?: boolean;
-  /** Overwrite existing non-owned skill / mcp.json entry without prompting. */
+  /** Overwrite an existing non-owned mcp.json entry without prompting. */
   force?: boolean;
   /** Remove injected blocks instead of adding them. */
   undo?: boolean;
@@ -95,7 +98,6 @@ export interface SetupOptions {
 export interface SetupResult {
   kimiCodeHome: string;
   agentsMdPath: string;
-  skillPath: string;
   mcpJsonPath: string;
   manifestPath: string;
   actions: string[];
@@ -433,16 +435,16 @@ interface InstallContext {
   options: SetupOptions;
   kimiCodeHome: string;
   agentsMdPath: string;
-  skillPath: string;
   mcpJsonPath: string;
   manifestPath: string;
-  skillSource: string;
   injectedContent: string;
   manifest: SetupManifest | null;
   steps: SetupStep[];
   actions: string[];
   warnings: string[];
   conflicts: SetupConflict[];
+  /** Legacy skill manifest entries whose directory the user modified; kept in the manifest. */
+  keptLegacySkillEntries: ManifestEntry[];
 }
 
 interface PreparedTarget {
@@ -457,8 +459,10 @@ interface PreparedTarget {
   installedFileHash: string | null;
   injectedBlockHash: string | null;
   mcpEntryKey: string | null;
-  /** Content that will be written (null for the skill directory). */
+  /** Content that will be written (null for directory targets). */
   newContent: string | null;
+  /** Prior manifest entry for a legacy skill directory being removed. */
+  legacyEntry?: ManifestEntry;
   /** Backup location for the original state. */
   backupPath: string | null;
   /** Whether a fresh backup of the current state must be taken. */
@@ -530,7 +534,7 @@ function prepareInstall(ctx: InstallContext): PreparedTarget[] {
     // FRESH backup of the current state so a mid-run rollback restores the
     // pre-run content (with the user's edits) instead of the first-install
     // snapshot — which would silently destroy those edits (U-21, same class
-    // of loss as review P1 #1). Matches the skill and mcp-entry handling.
+    // of loss as review P1 #1). Matches the mcp-entry handling.
     // The mode stays `surgical` so an explicit `--undo` removes only the
     // injected block and keeps those edits, instead of resurrecting the old
     // block from the fresh backup.
@@ -575,68 +579,56 @@ function prepareInstall(ctx: InstallContext): PreparedTarget[] {
       : 'Injected memory protocol block at the top of AGENTS.md.',
   });
 
-  // ---- skill --------------------------------------------------------------
-  const skillExisted = dirExists(ctx.skillPath);
-  const bundledHash = hashDirectory(ctx.skillSource);
-  const currentSkillHash = hashDirectory(ctx.skillPath);
-  const priorSkill = findManifestEntry(priorManifest, 'skill');
-  const skillOwnedByManifest =
-    !!priorSkill && !!priorSkill.installedHash && priorSkill.installedHash === currentSkillHash;
-  const skillIdenticalToBundled = !!bundledHash && bundledHash === currentSkillHash;
-  const skillOwned = !skillExisted || skillOwnedByManifest || skillIdenticalToBundled;
-  if (skillExisted && !skillOwned && !force) {
-    ctx.conflicts.push({
+  // ---- legacy memory-manage skill -----------------------------------------
+  // Older versions installed ~/.kimi-code/skills/memory-manage. The skill is
+  // no longer part of the integration: remove copies this tool owns, and keep
+  // directories the user modified (they are reported and stay in the manifest).
+  const priorSkillEntries = (priorManifest?.entries ?? []).filter((e) => e.kind === 'skill');
+  for (const priorSkill of priorSkillEntries) {
+    if (!dirExists(priorSkill.targetPath)) continue;
+    const currentSkillHash = hashDirectory(priorSkill.targetPath);
+    const ownedByManifest =
+      !!priorSkill.installedHash && priorSkill.installedHash === currentSkillHash;
+    if (!ownedByManifest) {
+      ctx.warnings.push(
+        `Legacy skill directory ${priorSkill.targetPath} was modified after installation; it was kept.`,
+      );
+      ctx.steps.push({
+        kind: 'skill',
+        target: priorSkill.targetPath,
+        action: 'keep',
+        detail: 'Legacy skill directory was modified by the user; kept as is.',
+      });
+      ctx.keptLegacySkillEntries.push(priorSkill);
+      continue;
+    }
+
+    const canRestorePrevious =
+      priorSkill.existedBefore && !!priorSkill.backupPath && dirExists(priorSkill.backupPath);
+    prepared.push({
       kind: 'skill',
-      target: ctx.skillPath,
-      reason: 'a skill directory already exists and was not installed by this tool',
+      target: priorSkill.targetPath,
+      existedBefore: priorSkill.existedBefore,
+      existedBeforeRun: true,
+      previousHash: priorSkill.previousHash,
+      installedHash: null,
+      installedFileHash: null,
+      injectedBlockHash: null,
+      mcpEntryKey: null,
+      newContent: null,
+      backupPath: null,
+      takeBackup: true,
+      originalMode: 'exact',
+      action: 'remove',
+      detail: canRestorePrevious
+        ? 'Remove the legacy memory-manage skill directory and restore the previous directory'
+        : 'Remove the legacy memory-manage skill directory',
+      message: canRestorePrevious
+        ? 'Removed legacy memory-manage skill and restored the previous skill directory from backup.'
+        : 'Removed legacy memory-manage skill.',
+      legacyEntry: priorSkill,
     });
   }
-
-  let skillExistedBefore = skillExisted;
-  let skillPreviousHash = currentSkillHash;
-  let skillBackupPath: string | null = null;
-  let skillTakeBackup = skillExisted;
-  let skillMode: 'exact' | 'surgical' = 'exact';
-  if (skillOwnedByManifest && priorSkill) {
-    skillExistedBefore = priorSkill.existedBefore;
-    skillPreviousHash = priorSkill.previousHash;
-    skillBackupPath = priorSkill.backupPath;
-    skillTakeBackup = false;
-    skillMode = priorSkill.originalMode ?? 'exact';
-    // The skill content changed since our last install (user edited it or a
-    // newer version of this tool shipped different content) and this run is
-    // about to replace it: take a FRESH backup of the current directory so
-    // undo restores the pre-replace state instead of the first-install
-    // snapshot (same class of loss as review P1 #1).
-    if (currentSkillHash !== null && currentSkillHash !== priorSkill.installedHash) {
-      skillTakeBackup = true;
-      skillBackupPath = null;
-      skillPreviousHash = currentSkillHash;
-      skillExistedBefore = true;
-      skillMode = 'exact';
-    }
-  }
-
-  prepared.push({
-    kind: 'skill',
-    target: ctx.skillPath,
-    existedBefore: skillExistedBefore,
-    existedBeforeRun: skillExisted,
-    previousHash: skillPreviousHash,
-    installedHash: bundledHash,
-    installedFileHash: bundledHash,
-    injectedBlockHash: null,
-    mcpEntryKey: null,
-    newContent: null,
-    backupPath: skillBackupPath,
-    takeBackup: skillTakeBackup,
-    originalMode: skillMode,
-    action: !skillExisted ? 'create' : 'replace',
-    detail: skillExisted
-      ? 'Replace the memory-manage skill directory'
-      : 'Install the memory-manage skill directory',
-    message: skillExisted ? 'Replaced memory-manage skill.' : 'Installed memory-manage skill.',
-  });
 
   // ---- mcp.json -----------------------------------------------------------
   const mcpExisting = readText(ctx.mcpJsonPath);
@@ -751,7 +743,7 @@ function applyTarget(
   if (prepared.takeBackup) {
     const backupPath =
       prepared.kind === 'skill'
-        ? path.join(backupDir, 'skills', 'memory-manage')
+        ? path.join(backupDir, 'skills', path.basename(prepared.target))
         : path.join(backupDir, path.basename(prepared.target));
     ctx.options.fault?.(`backup:${prepared.kind}`);
     if (prepared.kind === 'skill') {
@@ -765,22 +757,16 @@ function applyTarget(
 
   ctx.options.fault?.(`write:${prepared.kind}`);
   if (prepared.kind === 'skill') {
-    const parent = path.dirname(prepared.target);
-    fs.mkdirSync(parent, { recursive: true });
-    const staging = path.join(parent, `.memory-manage.staging-${timestampId()}`);
-    try {
-      ctx.options.fault?.('copy:skill');
-      copyDirectory(ctx.skillSource, staging);
-      removePath(prepared.target);
-      ctx.options.fault?.('rename:skill');
-      fs.renameSync(staging, prepared.target);
-      // Record the hash of the content that was actually installed.
-      prepared.installedHash = hashDirectory(prepared.target);
-      prepared.installedFileHash = prepared.installedHash;
-    } catch (err) {
-      removePath(staging);
-      throw err;
+    removePath(prepared.target);
+    const previousBackup = prepared.legacyEntry?.backupPath;
+    if (
+      prepared.legacyEntry?.existedBefore &&
+      previousBackup &&
+      dirExists(previousBackup)
+    ) {
+      copyDirectory(previousBackup, prepared.target);
     }
+    removeEmptyParent(path.dirname(prepared.target));
   } else if (prepared.newContent !== null) {
     writeTextAtomic(prepared.target, prepared.newContent);
   }
@@ -863,33 +849,42 @@ async function runInstall(ctx: InstallContext): Promise<void> {
     throw err;
   }
 
-  // Write the manifest last: it is the proof of ownership for undo.
-  const entries: ManifestEntry[] = prepared.map((item) => ({
-    kind: item.kind,
-    targetPath: item.target,
-    existedBefore: item.existedBefore,
-    previousHash: item.previousHash,
-    installedHash: item.installedHash,
-    installedFileHash: item.installedFileHash,
-    backupPath: item.backupPath,
-    injectedBlockHash: item.injectedBlockHash,
-    mcpEntryKey: item.mcpEntryKey,
-    originalMode: item.originalMode,
-    installedAt: new Date().toISOString(),
-  }));
+  // Write the manifest last: it is the proof of ownership for undo. Legacy
+  // skill removals are cleanup targets, not owned install entries.
+  const entries: ManifestEntry[] = prepared
+    .filter((item) => !item.legacyEntry)
+    .map((item) => ({
+      kind: item.kind,
+      targetPath: item.target,
+      existedBefore: item.existedBefore,
+      previousHash: item.previousHash,
+      installedHash: item.installedHash,
+      installedFileHash: item.installedFileHash,
+      backupPath: item.backupPath,
+      injectedBlockHash: item.injectedBlockHash,
+      mcpEntryKey: item.mcpEntryKey,
+      originalMode: item.originalMode,
+      installedAt: new Date().toISOString(),
+    }));
 
   // Merge with the manifest on disk: this install replaces the entries for
   // the targets it touched, every other target (e.g. a per-workspace
   // AGENTS.md next to the global one) keeps its ownership record.
   const existingManifest = readSetupManifest(ctx.kimiCodeHome);
   const existingEntries = existingManifest?.entries ?? [];
+  const keptLegacySkillEntries = ctx.keptLegacySkillEntries;
   const mergedEntries: ManifestEntry[] = [
-    ...existingEntries.filter(
-      (entry) =>
-        !entries.some(
-          (fresh) => fresh.kind === entry.kind && fresh.targetPath === entry.targetPath,
-        ),
-    ),
+    ...existingEntries.filter((entry) => {
+      if (entry.kind === 'skill') {
+        return keptLegacySkillEntries.some(
+          (kept) =>
+            kept.targetPath === entry.targetPath && kept.installedHash === entry.installedHash,
+        );
+      }
+      return !entries.some(
+        (fresh) => fresh.kind === entry.kind && fresh.targetPath === entry.targetPath,
+      );
+    }),
     ...entries,
   ];
 
@@ -1112,8 +1107,8 @@ function runUndo(ctx: InstallContext): void {
   const remaining: ManifestEntry[] = [];
 
   // `--scope workspace --undo` means "disable memory for THIS project": only
-  // the workspace AGENTS.md entry is removed; the global block, skill and
-  // MCP entry stay installed for every other workspace.
+  // the workspace AGENTS.md entry is removed; the global block and MCP entry
+  // stay installed for every other workspace.
   const workspaceOnly = ctx.options.scope === 'workspace';
 
   for (const entry of manifest.entries) {
@@ -1162,16 +1157,15 @@ export async function runSetup(options: SetupOptions = {}): Promise<SetupResult>
       options.scope === 'workspace'
         ? path.join(process.cwd(), 'AGENTS.md')
         : path.join(kimiCodeHome, 'AGENTS.md'),
-    skillPath: path.join(kimiCodeHome, 'skills', 'memory-manage'),
     mcpJsonPath: path.join(kimiCodeHome, 'mcp.json'),
     manifestPath: manifestPathFor(kimiCodeHome),
-    skillSource: path.join(getPackageRoot(), 'skills', 'memory-manage'),
     injectedContent: '',
     manifest: readSetupManifest(kimiCodeHome),
     steps: [],
     actions: [],
     warnings: [],
     conflicts: [],
+    keptLegacySkillEntries: [],
   };
 
   if (options.purgeBackups) {
@@ -1185,7 +1179,6 @@ export async function runSetup(options: SetupOptions = {}): Promise<SetupResult>
     return {
       kimiCodeHome,
       agentsMdPath: ctx.agentsMdPath,
-      skillPath: ctx.skillPath,
       mcpJsonPath: ctx.mcpJsonPath,
       manifestPath: ctx.manifestPath,
       actions: ctx.actions,
@@ -1209,9 +1202,6 @@ export async function runSetup(options: SetupOptions = {}): Promise<SetupResult>
         )}`,
       );
     }
-    if (!dirExists(ctx.skillSource)) {
-      throw new Error(`Bundled skill not found at ${ctx.skillSource}`);
-    }
     ctx.injectedContent = injectedContent;
     await runInstall(ctx);
   }
@@ -1219,7 +1209,6 @@ export async function runSetup(options: SetupOptions = {}): Promise<SetupResult>
   return {
     kimiCodeHome,
     agentsMdPath: ctx.agentsMdPath,
-    skillPath: ctx.skillPath,
     mcpJsonPath: ctx.mcpJsonPath,
     manifestPath: ctx.manifestPath,
     actions: ctx.actions,

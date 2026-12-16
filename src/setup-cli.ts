@@ -227,7 +227,6 @@ function printHelp(): void {
 
 Integrates the MCP server with Kimi Code CLI by updating:
   - ~/.kimi-code/AGENTS.md (or AGENTS.md in the current directory with --scope workspace)
-  - ~/.kimi-code/skills/memory-manage
   - ~/.kimi-code/mcp.json
 
 Every change is backed up and recorded in an install manifest, so it can be
@@ -236,7 +235,7 @@ overwritten unless --force is given.
 
 Options:
   --dry-run            Preview the plan without writing files
-  --force              Overwrite conflicting skill / MCP entry (still backed up)
+  --force              Overwrite conflicting MCP entry (still backed up)
   --undo               Remove the configuration installed by this tool
   --purge-backups      Delete the backups created by previous installs
   --scope <s>          "global" (default) or "workspace": write the memory
@@ -308,7 +307,6 @@ async function main(): Promise<void> {
 
     console.log(`Kimi Code home: ${result.kimiCodeHome}`);
     console.log(`AGENTS.md:      ${result.agentsMdPath}`);
-    console.log(`Skill:          ${result.skillPath}`);
     console.log(`mcp.json:       ${result.mcpJsonPath}`);
     console.log(`Manifest:       ${result.manifestPath}`);
     console.log('');
