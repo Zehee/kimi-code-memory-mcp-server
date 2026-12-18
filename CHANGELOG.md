@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-18
+
 ### Fixed
 - **setup**: gate cold-start `select_tools` loading on the exact tool name being disclosed in the latest `tools_added` announcement, preventing `Unknown tool` failures when MCP discovery finishes after the first-turn baseline
 - **docs**: document `[mcp] startup_wait_ms` for slow first-turn discovery and distinguish it from the per-server connection timeout
@@ -331,5 +333,6 @@ Implements the remediation plan from `docs/architecture-audit-and-remediation.zh
 
 
 [0.6.2]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.6.2
-[Unreleased]: https://github.com/Zehee/kimi-code-memory-mcp-server/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/Zehee/kimi-code-memory-mcp-server/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.7.1
 [0.7.0]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.7.0
