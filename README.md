@@ -190,7 +190,7 @@ npm run build
 
 - **`spawn npx ENOENT` / `spawn node ENOENT`**：改用 Node 与 `dist/server.js` 的绝对路径，或运行 `kimi-memory-setup --force`。
 - **改了 `mcp.json` 但 `/new` 后仍不生效**：连接失败会被当前进程缓存，需要重启 `kimi web` 或 CLI。
-- **首轮没有 `bootstrap_workspace`，或 `select_tools` 报 `Unknown tool`**：重新运行 `kimi-memory-setup` 更新动态加载协议，然后重启 CLI；新协议只加载最新 `tools_added` 中已广播的精确名称。若首轮经常缺少工具，在 `~/.kimi-code/config.toml` 的 `[mcp]` 下设置 `startup_wait_ms = 10000`（可按需调大）以延长首轮发现等待。`startupTimeoutMs` 是单服务器连接超时，不会延长这个发现窗口。
+- **首轮没有 `bootstrap_workspace`，或 `select_tools` 报 `Unknown tool`**：重新运行 `kimi-memory-setup` 更新动态加载协议，然后重启 CLI；新协议按顺序合并所有 `tools_added` / `tools_removed`，只加载当前可加载集合中的精确名称。若首轮经常缺少工具，在 `~/.kimi-code/config.toml` 的 `[mcp]` 下设置 `startup_wait_ms = 10000`（可按需调大）以延长首轮发现等待。`startupTimeoutMs` 是单服务器连接超时，不会延长这个发现窗口。
 - **首次对话报 `MCP server "kimi-memory" failed: Timed out after 30000ms`**：当前版本先完成 MCP 握手再执行启动恢复，避免工作区大或锁等待拖慢初始化；同时重新运行 `kimi-memory-setup`（或在 `mcp.json` 中补上 `startupTimeoutMs: 120000`）后重启 CLI。
 - **切换工作区后 MCP 不可用**：升级到 0.4.1+ 并重启，旧版本存在仪表盘端口竞态。
 - **启动时弹出多个仪表盘窗口**：升级到 0.5.1+ 并重启；同一工作区现在只保留一个仪表盘实例，多个 MCP 进程自动复用，只打开一个浏览器窗口。

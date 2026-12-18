@@ -10,8 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.7.1] - 2026-12-18
 
 ### Fixed
-- **setup**: gate cold-start `select_tools` loading on the exact tool name being disclosed in the latest `tools_added` announcement, preventing `Unknown tool` failures when MCP discovery finishes after the first-turn baseline
+- **setup**: gate cold-start `select_tools` loading on the exact tool name being in the current loadable set computed from ordered `tools_added` / `tools_removed` announcements, preventing `Unknown tool` failures when MCP discovery finishes after the first-turn baseline or tools change across multiple announcements
 - **docs**: document `[mcp] startup_wait_ms` for slow first-turn discovery and distinguish it from the per-server connection timeout
+
+### Security
+- **deps**: update transitive `cross-spawn` from 7.0.6 to 7.1.2 to resolve Windows command and argument injection advisories; production `npm audit --omit=dev` now reports zero vulnerabilities
 
 ## [0.7.0] - 2026-12-16
 

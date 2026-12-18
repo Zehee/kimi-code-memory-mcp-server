@@ -1183,9 +1183,10 @@ async function testSetupIntegration() {
     assert(agentsContent.includes('<!-- KIMI-MEMORY-INJECTED-END -->'));
     assert(agentsContent.includes('mcp__kimi-memory__bootstrap_workspace'));
     assert(agentsContent.includes('select_tools(names=["mcp__kimi-memory__bootstrap_workspace"])'));
-    assert(agentsContent.includes('latest `<tools_added>` announcement'));
-    assert(agentsContent.includes('only when that exact name is listed as loadable'));
+    assert(agentsContent.includes('current loadable set by folding all `<tools_added>` and `<tools_removed>`'));
+    assert(agentsContent.includes('only when that exact name is in the current set'));
     assert(agentsContent.includes('availability of `select_tools` alone does not make a tool loadable'));
+    assert(!agentsContent.includes('latest `<tools_added>` announcement'));
 
     const mcpConfig = JSON.parse(fs.readFileSync(mcpJsonPath, 'utf8'));
     assert(mcpConfig.mcpServers['kimi-memory']);

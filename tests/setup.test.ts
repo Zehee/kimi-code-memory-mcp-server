@@ -88,13 +88,17 @@ async function testFreshInstall(): Promise<void> {
     'AGENTS.md should explain how to load bootstrap during a cold start',
   );
   assert(
-    agents.includes('latest `<tools_added>` announcement') &&
-      agents.includes('only when that exact name is listed as loadable'),
-    'AGENTS.md should gate dynamic loading on the announced tool name',
+    agents.includes('current loadable set by folding all `<tools_added>` and `<tools_removed>`') &&
+      agents.includes('only when that exact name is in the current set'),
+    'AGENTS.md should fold ordered tool deltas into the current loadable set',
   );
   assert(
     agents.includes('availability of `select_tools` alone does not make a tool loadable'),
     'AGENTS.md should not treat select_tools availability as tool disclosure',
+  );
+  assert(
+    !agents.includes('latest `<tools_added>` announcement'),
+    'AGENTS.md should not discard earlier tool announcements',
   );
 
   assert(!exists(skillPath), 'the legacy skill directory must not be installed');
