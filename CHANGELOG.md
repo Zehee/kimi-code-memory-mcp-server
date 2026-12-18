@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **setup**: gate cold-start `select_tools` loading on the exact tool name being disclosed in the latest `tools_added` announcement, preventing `Unknown tool` failures when MCP discovery finishes after the first-turn baseline
+- **docs**: document `[mcp] startup_wait_ms` for slow first-turn discovery and distinguish it from the per-server connection timeout
+
 ## [0.7.0] - 2026-12-16
 
 ### Changed
