@@ -336,6 +336,8 @@ Implements the remediation plan from `docs/architecture-audit-and-remediation.zh
 
 
 [0.6.2]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.6.2
+
+
+[0.7.0]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.7.0
 [Unreleased]: https://github.com/Zehee/kimi-code-memory-mcp-server/compare/v0.7.1...HEAD
 [0.7.1]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.7.1
-[0.7.0]: https://github.com/Zehee/kimi-code-memory-mcp-server/releases/tag/v0.7.0
