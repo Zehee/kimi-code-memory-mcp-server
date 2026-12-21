@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-label="Kimi Memory">
+  <defs>
+    <linearGradient id="hero-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f5f6fd"/>
+    </linearGradient>
+    <radialGradient id="glow-a" cx="0.18" cy="0.08" r="0.6">
+      <stop offset="0" stop-color="#6366f1" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-b" cx="0.86" cy="0.14" r="0.55">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge-fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000000"/>
+      <stop offset="0.14" stop-color="#ffffff"/>
+      <stop offset="0.86" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <mask id="strip-mask">
+      <rect x="0" y="330" width="1200" height="190" fill="url(#edge-fade)"/>
+    </mask>
+    <linearGradient id="hero-word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0f1428"/>
+      <stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+    <linearGradient id="km-badge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="0.55" stop-color="#8b5cf6"/>
+      <stop offset="1" stop-color="#c026d3"/>
+    </linearGradient>
+    <linearGradient id="km-sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="520" rx="28" fill="url(#hero-bg)"/>
+  <rect width="1200" height="520" rx="28" fill="url(#glow-a)"/>
+  <rect width="1200" height="520" rx="28" fill="url(#glow-b)"/>
+
+  <g transform="translate(552, 46)">
+    
+  <defs>
+    <mask id="km-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96">
+      <rect width="96" height="96" fill="#ffffff"/>
+      <path d="M 24 77 C 41 71, 44 53, 58 45 S 70 29, 74 19" fill="none" stroke="#000000" stroke-width="11" stroke-linecap="round"/>
+    </mask>
+  </defs>
+  <g mask="url(#km-gap)">
+    <rect width="96" height="96" rx="24" fill="url(#km-badge)"/>
+    <rect width="96" height="96" rx="24" fill="url(#km-sheen)"/>
+    <rect x="20" y="26" width="56" height="11" rx="5.5" fill="#ffffff" opacity="0.95"/>
+    <rect x="20" y="43" width="56" height="11" rx="5.5" fill="#ffffff" opacity="0.62"/>
+    <rect x="20" y="60" width="56" height="11" rx="5.5" fill="#ffffff" opacity="0.34"/>
+  </g>
+  <path d="M 24 77 C 41 71, 44 53, 58 45 S 70 29, 74 19" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="74" cy="19" r="13" fill="#ffffff" opacity="0.22"/>
+  <circle cx="74" cy="19" r="7.5" fill="#ffffff"/>
+  </g>
+
+  <text x="600" y="214" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="58" font-weight="700" fill="url(#hero-word)" text-anchor="middle" letter-spacing="-1">Kimi Memory</text>
+  <text x="600" y="256" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="24" font-weight="500" fill="#4d5878" text-anchor="middle">为 Kimi Code CLI 装上跨会话的长期记忆</text>
+
+  <g>
+        <rect x="398.1" y="282" width="125.3" height="36" rx="18" fill="#f1f3fd" stroke="#e1e5f4"/>
+        <text x="460.8" y="306" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="17" font-weight="600" fill="#3c4670" text-anchor="middle">记忆即文件</text>
+      </g>
+<g>
+        <rect x="537.4" y="282" width="143.1" height="36" rx="18" fill="#f1f3fd" stroke="#e1e5f4"/>
+        <text x="608.9" y="306" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="17" font-weight="600" fill="#3c4670" text-anchor="middle">跨会话主题线</text>
+      </g>
+<g>
+        <rect x="694.5" y="282" width="107.4" height="36" rx="18" fill="#f1f3fd" stroke="#e1e5f4"/>
+        <text x="748.2" y="306" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="17" font-weight="600" fill="#3c4670" text-anchor="middle">离线可用</text>
+      </g>
+
+  <g mask="url(#strip-mask)">
+    <rect x="150" y="410" width="150" height="64" rx="12" fill="#f7f8fe" stroke="#e1e5f4" stroke-width="1"/>
+<rect x="330" y="410" width="150" height="64" rx="12" fill="#f7f8fe" stroke="#e1e5f4" stroke-width="1"/>
+<rect x="510" y="410" width="150" height="64" rx="12" fill="#f7f8fe" stroke="#e1e5f4" stroke-width="1"/>
+<rect x="690" y="410" width="150" height="64" rx="12" fill="#f7f8fe" stroke="#e1e5f4" stroke-width="1"/>
+<rect x="870" y="410" width="150" height="64" rx="12" fill="#f7f8fe" stroke="#e1e5f4" stroke-width="1"/>
+    <rect x="172" y="440" width="12" height="16" rx="4" fill="#8792b3" opacity="0.35"/>
+<rect x="200" y="430" width="12" height="26" rx="4" fill="#8792b3" opacity="0.47"/>
+<rect x="228" y="422" width="12" height="34" rx="4" fill="#8792b3" opacity="0.35"/>
+<rect x="256" y="436" width="12" height="20" rx="4" fill="#8792b3" opacity="0.47"/>
+<rect x="352" y="428" width="12" height="28" rx="4" fill="#8792b3" opacity="0.35"/>
+<rect x="380" y="416" width="12" height="40" rx="4" fill="#8792b3" opacity="0.47"/>
+<rect x="408" y="434" width="12" height="22" rx="4" fill="#8792b3" opacity="0.35"/>
+<rect x="436" y="426" width="12" height="30" rx="4" fill="#8792b3" opacity="0.47"/>
+<rect x="532" y="438" width="12" height="18" rx="4" fill="#8792b3" opacity="0.35"/>
+<rect x="560" y="420" width="12" height="36" rx="4" fill="#8792b3" opacity="0.47"/>
+<rect x="588" y="432" width="12" height="24" rx="4" fill="#8792b3" opacity="0.35"/>
+<rect x="616" y="426" width="12" height="30" rx="4" fill="#8792b3" opacity="0.47"/>
+<rect x="712" y="414" width="12" height="42" rx="4" fill="#8792b3" opacity="0.35"/>
+<rect x="740" y="436" width="12" height="20" rx="4" fill="#8792b3" opacity="0.47"/>
+<rect x="768" y="430" width="12" height="26" rx="4" fill="#8792b3" opacity="0.35"/>
+<rect x="796" y="424" width="12" height="32" rx="4" fill="#8792b3" opacity="0.47"/>
+<rect x="892" y="438" width="12" height="18" rx="4" fill="#8792b3" opacity="0.35"/>
+<rect x="920" y="428" width="12" height="28" rx="4" fill="#8792b3" opacity="0.47"/>
+<rect x="948" y="418" width="12" height="38" rx="4" fill="#8792b3" opacity="0.35"/>
+<rect x="976" y="434" width="12" height="22" rx="4" fill="#8792b3" opacity="0.47"/>
+    <path d="M 178 440 C 282 358, 282 358, 386 416 C 490 358, 490 358, 594 432 C 698 366, 698 366, 802 424" fill="none" stroke="#6366f1" stroke-width="3" stroke-linecap="round" opacity="0.95"/>
+      <circle cx="178" cy="440" r="5" fill="#6366f1"/><circle cx="386" cy="416" r="5" fill="#6366f1"/><circle cx="594" cy="432" r="5" fill="#6366f1"/><circle cx="802" cy="424" r="5" fill="#6366f1"/>
+<path d="M 234 422 C 338 380, 338 380, 442 426 C 580 372, 580 372, 718 414 C 822 372, 822 372, 926 428" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round" opacity="0.95"/>
+      <circle cx="234" cy="422" r="5" fill="#22d3ee"/><circle cx="442" cy="426" r="5" fill="#22d3ee"/><circle cx="718" cy="414" r="5" fill="#22d3ee"/><circle cx="926" cy="428" r="5" fill="#22d3ee"/>
+<path d="M 262 436 C 414 392, 414 392, 566 420 C 670 392, 670 392, 774 430 C 878 402, 878 402, 982 434" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" opacity="0.95"/>
+      <circle cx="262" cy="436" r="5" fill="#f59e0b"/><circle cx="566" cy="420" r="5" fill="#f59e0b"/><circle cx="774" cy="430" r="5" fill="#f59e0b"/><circle cx="982" cy="434" r="5" fill="#f59e0b"/>
+    <line x1="120" y1="468" x2="1080" y2="468" stroke="#e1e5f4" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

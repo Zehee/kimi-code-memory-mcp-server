@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 520" width="1160" height="520" role="img" aria-label="Theme tracing: reconnect one line of thought across sunken sessions">
+  <text x="36" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="26" font-weight="700" fill="#eef1f8">Theme tracing: reconnect one line of thought across sunken sessions</text>
+
+  <g>
+    <rect x="36" y="74" width="10" height="10" rx="3" fill="#6f7b9e"/>
+    <text x="56" y="84" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15" fill="#a3aecb">Vertical: when the window fills, old sessions sink and get compacted</text>
+    <rect x="36" y="100" width="10" height="10" rx="3" fill="#6366f1"/>
+    <text x="56" y="110" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15" fill="#a3aecb">Horizontal: theme lines survive across sessions and can be replayed</text>
+  </g>
+
+  <g>
+    <path d="M 131 330 C 277 230, 277 230, 437 300 C 560 230, 560 230, 697 316 C 820 242, 820 242, 957 312" fill="none" stroke="#6366f1" stroke-width="3" stroke-linecap="round"/>
+    <rect x="223.4" y="200.0" width="107.3" height="28" rx="14" fill="#141a2e" stroke="#6366f1" stroke-width="1.5"/>
+    <text x="277.0" y="219.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="600" fill="#6366f1" text-anchor="middle">auth design</text>
+  </g>
+<g>
+    <path d="M 223 306 C 346 202, 346 202, 483 322 C 606 218, 606 218, 743 326 C 866 220, 866 220, 1003 324" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/>
+    <rect x="548.3" y="188.0" width="115.4" height="28" rx="14" fill="#141a2e" stroke="#22d3ee" stroke-width="1.5"/>
+    <text x="606.0" y="207.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="600" fill="#22d3ee" text-anchor="middle">cache design</text>
+  </g>
+<g>
+    <path d="M 269 324 C 392 186, 392 186, 529 328 C 652 166, 652 166, 789 304 C 912 166, 912 166, 1049 308" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+    <rect x="853.9" y="136.0" width="116.3" height="28" rx="14" fill="#141a2e" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="912.0" y="155.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" font-weight="600" fill="#f59e0b" text-anchor="middle">release flow</text>
+  </g>
+  <g>
+    <rect x="90" y="282" width="230" height="100" rx="14" fill="#1a2138" stroke="#27314d"/>
+    <text x="108" y="406" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" fill="#6f7b9e">session A</text>
+  </g>
+<g>
+    <rect x="350" y="282" width="230" height="100" rx="14" fill="#1a2138" stroke="#27314d"/>
+    <text x="368" y="406" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" fill="#6f7b9e">session B</text>
+  </g>
+<g>
+    <rect x="610" y="282" width="230" height="100" rx="14" fill="#1a2138" stroke="#27314d"/>
+    <text x="628" y="406" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" fill="#6f7b9e">session C</text>
+  </g>
+<g>
+    <rect x="870" y="282" width="200" height="100" rx="14" fill="#1a2138" stroke="#27314d"/>
+    <text x="888" y="406" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" fill="#6f7b9e">session D</text>
+  </g>
+  <rect x="124" y="330" width="14" height="22" rx="5" fill="#6366f1" opacity="0.95"/>
+<rect x="170" y="318" width="14" height="34" rx="5" fill="#6f7b9e" opacity="0.4"/>
+<rect x="216" y="306" width="14" height="46" rx="5" fill="#22d3ee" opacity="0.95"/>
+<rect x="262" y="324" width="14" height="28" rx="5" fill="#f59e0b" opacity="0.95"/>
+<rect x="384" y="314" width="14" height="38" rx="5" fill="#6f7b9e" opacity="0.4"/>
+<rect x="430" y="300" width="14" height="52" rx="5" fill="#6366f1" opacity="0.95"/>
+<rect x="476" y="322" width="14" height="30" rx="5" fill="#22d3ee" opacity="0.95"/>
+<rect x="522" y="328" width="14" height="24" rx="5" fill="#f59e0b" opacity="0.95"/>
+<rect x="644" y="308" width="14" height="44" rx="5" fill="#6f7b9e" opacity="0.4"/>
+<rect x="690" y="316" width="14" height="36" rx="5" fill="#6366f1" opacity="0.95"/>
+<rect x="736" y="326" width="14" height="26" rx="5" fill="#22d3ee" opacity="0.95"/>
+<rect x="782" y="304" width="14" height="48" rx="5" fill="#f59e0b" opacity="0.95"/>
+<rect x="904" y="320" width="14" height="32" rx="5" fill="#6f7b9e" opacity="0.4"/>
+<rect x="950" y="312" width="14" height="40" rx="5" fill="#6366f1" opacity="0.95"/>
+<rect x="996" y="324" width="14" height="28" rx="5" fill="#22d3ee" opacity="0.95"/>
+<rect x="1042" y="308" width="14" height="44" rx="5" fill="#f59e0b" opacity="0.95"/>
+  <line x1="118" y1="368" x2="236" y2="368" stroke="#6f7b9e" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+<line x1="378" y1="368" x2="496" y2="368" stroke="#6f7b9e" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+<line x1="638" y1="368" x2="756" y2="368" stroke="#6f7b9e" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+<line x1="898" y1="368" x2="1016" y2="368" stroke="#6f7b9e" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+
+  <line x1="60" y1="390" x2="1100" y2="390" stroke="#27314d" stroke-width="2" stroke-linecap="round"/>
+  <path d="M 1100 390 l -10 -5 v 10 z" fill="#27314d"/>
+
+  <g transform="translate(36, 466)">
+    <rect x="0" y="0" width="14" height="20" rx="5" fill="#6366f1"/>
+    <text x="24" y="15" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" fill="#a3aecb">turn</text>
+    <line x1="110" y1="10" x2="150" y2="10" stroke="#6f7b9e" stroke-width="4" stroke-linecap="round"/>
+    <text x="162" y="15" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" fill="#a3aecb">cluster</text>
+    <rect x="260" y="0" width="34" height="20" rx="6" fill="#1a2138" stroke="#27314d"/>
+    <text x="306" y="15" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" fill="#a3aecb">session</text>
+    <path d="M 410 14 C 430 0, 450 0, 470 14" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/>
+    <text x="484" y="15" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="14" fill="#a3aecb">theme line</text>
+  </g>
+</svg>

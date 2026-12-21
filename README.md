@@ -1,22 +1,32 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg" />
-    <img alt="Kimi Memory" src="./assets/banner-light.svg" width="800" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/hero-zh-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme/hero-zh-light.svg" />
+    <img alt="Kimi Memory —— 为 Kimi Code CLI 装上跨会话的长期记忆" src="./assets/readme/hero-zh-light.svg" width="100%" />
   </picture>
 
-  **为 Kimi Code CLI 装上跨会话的长期记忆 —— Markdown 优先、可审计、由你拥有**
+  <p>
+    <a href="./README.en.md">English</a> ·
+    <a href="#30-秒上手">30 秒上手</a> ·
+    <a href="#真实演示">演示</a> ·
+    <a href="./docs/design-story.md">设计故事</a> ·
+    <a href="./docs/ARCHITECTURE.md">架构</a> ·
+    <a href="https://github.com/Zehee/kimi-code-memory-mcp-server/issues">问题反馈</a>
+  </p>
 
-  [English](./README.en.md) · [文档](./docs/ARCHITECTURE.md) · [演示](#演示) · [问题反馈](https://github.com/Zehee/kimi-code-memory-mcp-server/issues)
-
-  [![CI](https://github.com/Zehee/kimi-code-memory-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/Zehee/kimi-code-memory-mcp-server/actions/workflows/ci.yml)
-  [![npm version](https://img.shields.io/npm/v/kimi-code-memory-mcp-server.svg?color=brightgreen)](https://www.npmjs.com/package/kimi-code-memory-mcp-server)
-  [![npm downloads](https://img.shields.io/npm/dm/kimi-code-memory-mcp-server.svg)](https://www.npmjs.com/package/kimi-code-memory-mcp-server)
-  [![Node.js](https://img.shields.io/node/v/kimi-code-memory-mcp-server.svg)](https://nodejs.org/)
-  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+  <p>
+    <a href="https://github.com/Zehee/kimi-code-memory-mcp-server/actions/workflows/ci.yml"><img src="https://github.com/Zehee/kimi-code-memory-mcp-server/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+    <a href="https://www.npmjs.com/package/kimi-code-memory-mcp-server"><img src="https://img.shields.io/npm/v/kimi-code-memory-mcp-server.svg?color=brightgreen" alt="npm version" /></a>
+    <a href="https://github.com/Zehee/kimi-code-memory-mcp-server/stargazers"><img src="https://img.shields.io/github/stars/Zehee/kimi-code-memory-mcp-server?style=flat&label=stars" alt="GitHub stars" /></a>
+    <a href="https://www.npmjs.com/package/kimi-code-memory-mcp-server"><img src="https://img.shields.io/npm/dm/kimi-code-memory-mcp-server.svg" alt="npm downloads" /></a>
+    <a href="https://nodejs.org/"><img src="https://img.shields.io/node/v/kimi-code-memory-mcp-server.svg" alt="Node.js" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
+  </p>
 </div>
 
-一个为 [Kimi Code CLI](https://github.com/MoonshotAI/kimi-code) 提供跨会话记忆的本地 stdio MCP 服务器。
+**每个新会话，你的 Agent 都从失忆开始。**
+
+Kimi Memory 是一个本地 stdio MCP 服务器，为 [Kimi Code CLI](https://github.com/MoonshotAI/kimi-code) 提供跨会话的长期记忆：决策、规则、知识自动沉淀，主题线把来龙去脉串起来——而每一条记忆，都是**你自己机器上的 Markdown 文件**，不是黑盒数据库。
 
 ## 30 秒上手
 
@@ -25,58 +35,182 @@ npm install -g kimi-code-memory-mcp-server
 kimi-memory-setup
 ```
 
-重启 `kimi web`，你的 Agent 从此拥有跨会话记忆：决策、规则、知识自动沉淀，换会话不丢失；浏览器还会自动打开记忆仪表盘，随时查看 Agent 记住了什么。更多安装方式见 [安装](#安装)。
+重启 `kimi web`，完成。第一次对话时，Agent 会自动调用 `bootstrap_workspace` 恢复这个工作区的精要、记忆索引和最近的对话上下文——从此换会话不丢上下文。
 
-## 演示
+> 需要 Node.js ≥ 22.13（使用内置 `node:sqlite`，没有原生编译依赖）。
+
+## 没有记忆 vs 有记忆
+
+| 每天都在发生 | 装上 Kimi Memory 之后 |
+|---|---|
+| 新会话第一句：“请问这是什么项目？” | 会话一开始就恢复精要、记忆索引与最近上下文 |
+| 同一个架构决策反复讨论三遍 | 决策、规则、知识一次沉淀，回答时带来源引用 |
+| 三周后回来，你得重新解释一遍 | 主题线把跨会话的演化串成一条时间线 |
+| 记忆躺在向量库里，谁也看不见 | 每条都是可读、可改、可 `git diff` 的 `.md` |
+| 改代码时踩回上次刚踩过的坑 | 决策守卫先查历史决策，冲突就停下来问你 |
+
+## 真实演示
 
 真实的 Kimi Code CLI 会话：用户先后要求总结 MCP 记忆服务器与 E2E 测试工具的演进历史，Agent 跨会话召回相关记忆与对话轮次，生成结构化总结。
 
 ![Kimi Memory MCP Server 演示](https://github.com/user-attachments/assets/a8947676-1487-47ed-8e0c-8d15f8662618)
 
-`kimi-memory` 眼中的对话历史：竖条是时间轴上的轮次（turn），粗横线是簇，灰框是会话，彩色括号把跨会话的相关轮次串联成主题线。
+## 核心能力
 
-![时间轴上的 turns、簇、session 与主题追溯](./assets/contextFlow.svg)
+六个能力，围绕同一个目标：让 Agent 记得住、找得回、说得清来源。
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/features-zh-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/readme/features-zh-light.svg" />
+  <img alt="Kimi Memory 核心能力" src="./assets/readme/features-zh-light.svg" width="100%" />
+</picture>
 
-## 特性
+## 三层记忆模型
 
-- **Markdown 优先** —— 记忆可读、可编辑、可用 git 审计，不由黑盒数据库托管。
-- **结构化长期记忆** —— 分类保存决策、规则、知识与参考，并提炼工作区精要。
-- **跨会话恢复** —— 直接读取 Kimi Code CLI 的 `wire.jsonl`，找回近期工作上下文。
-- **主题追溯** —— 把散落在多个会话中的相关轮次重新串联，还原设计与决策的演化。
-- **本地且可重建** —— Markdown 是真相源，索引只是缓存；无需外部数据库或云服务。
-- **可视化仪表盘** —— 随 MCP 自动启动，浏览记忆、主题时间线和近期决策，支持中英文界面。
+不是所有信息都该用同一种方式记住。我们按“访问频率”和“生命周期”把记忆分成三层，各自用最合适的方式写入和召回。
 
-## 使用示例
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/layers-zh-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/readme/layers-zh-light.svg" />
+  <img alt="三层记忆模型" src="./assets/readme/layers-zh-light.svg" width="100%" />
+</picture>
 
-配置完成后，直接用自然语言与 Agent 交互：
+工作区里的真实样子：
 
 ```text
-用户：我们决定用 SQLite 作为缓存层，记住这个决策。
-Agent：[remember] 保存到 memory/decisions/
-
-用户：我们之前为什么选 SQLite？
-Agent：[search + recall] “因为项目需要本地离线运行，并避免引入额外服务……”
-
-用户：缓存设计是怎么演化的？
-Agent：[trace_theme] 汇总跨会话的相关讨论、决策与调整
+~/.kimi-code-memory/<workspace-id>/
+├── essence/essence.md      # 持续认知层：工作区精要（建议 ≤15 KB，保留最近 10 个历史版本）
+├── memory/                 # 持久化知识库：Markdown 是真相源
+│   ├── decisions/          #   架构与产品决策
+│   ├── rules/              #   协作规范与红线
+│   ├── knowledge/          #   项目知识
+│   └── reference/          #   外部参考
+├── refined/refined.sqlite  # 上下文回忆：轮次级摘要（派生索引，可重建）
+├── themes/                 # 主题线：只存引用，不复制内容
+├── searches/               # 保存的搜索视图
+├── trash/                  # 软删除的记忆，可恢复
+└── index.json              # 元数据缓存，删了也能重建
 ```
 
-## 为什么是 Kimi Memory？
+## 主题追溯：记住的不只是结论，还有来龙去脉
 
-### 不只记住最近，还能追溯来龙去脉
+传统的上下文管理是**纵向**的：窗口满了，旧会话被压缩、下沉，细节随之消失。但真实的工程思考是**横向**的——同一个主题会散落在好几周的好几个会话里。
 
-传统上下文管理按时间纵向衰减；真实工作却常常是多条主题线并行。主题追溯会横向扫描历史会话，将同一主题的对话轮次与记忆重新关联。三周后升级登录模块时，Agent 能找到最初的方案、中途的调整和当前结论，而不是让你重新解释一遍。
+主题追溯做的事，就是在这条时间轴上，把属于同一主题的对话轮次和记忆重新连成一条线。
 
-完整设计见 [`docs/design-story.md`](./docs/design-story.md)。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/trace-zh-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/readme/trace-zh-light.svg" />
+  <img alt="主题追溯示意" src="./assets/readme/trace-zh-light.svg" width="100%" />
+</picture>
 
-### 记忆应该透明，并由你拥有
+仪表盘里的真实时间线（演示数据）：同一个主题跨越 3 个会话，从“JWT 无法撤销”到“决策迁移到 OAuth2”，每一轮对话和它沉淀出的记忆都在同一条线上。
 
-记忆在写入前经过判断与结构化，以 Markdown + YAML frontmatter 保存。你可以直接阅读、编辑、搜索和 `git diff`，也可以在任何能读取文本的 LLM 中使用。架构与设计取舍见 [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)。
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/dashboard-zh-timeline-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/readme/dashboard-zh-timeline-light.webp" />
+  <img alt="主题时间线" src="./assets/readme/dashboard-zh-timeline-light.webp" width="100%" />
+</picture>
 
-## 安装
+## 决策守卫：改代码之前，先问历史
 
-需要 Node.js ≥ 22.13（使用内置 `node:sqlite`，无需原生编译依赖）。常规安装只需运行首屏的两条命令；以下保留升级与高级配置。
+注入到 `AGENTS.md` 的记忆协议里，最省事也最值钱的一条就是**决策守卫**：在动手改文件、换结构、加依赖之前，Agent 先并行查一遍记忆库和历史对话。
+
+<img alt="Kimi Memory 会话示例" src="./assets/readme/terminal-zh.svg" width="100%" />
+
+- **命中一致** → 引用来源（`> 来源：memory/decisions/xxx`）然后继续；
+- **命中冲突** → 停下来报告冲突，让你拍板；
+- **没有命中但很重要** → 问你要不要记成一条新的决策。
+
+## 记忆是你的：Markdown 优先
+
+每条记忆在写入前会经过判断和结构化，然后以 Markdown + YAML frontmatter 落盘。你可以直接读、改、搜索、`git diff`，也可以把它交给任何能读文本的模型。
+
+```markdown
+---
+key: 'auth-jwt-to-oauth2'
+title: '认证从 JWT 迁移到 OAuth2'
+tags: [decision, auth, oauth2]
+createdAt: '2026-12-09T10:00:00.000Z'
+updatedAt: '2026-12-09T10:12:00.000Z'
+---
+
+# 认证从 JWT 迁移到 OAuth2
+
+## 决策
+用 OAuth2 授权码流程 + 短期会话，替换自签 JWT。
+
+## 理由
+- 需要支持第三方登录，JWT 无法承接
+- 撤销能力：会话可即时失效
+- 审计要求：令牌签发必须可追踪
+
+> 来源：memory/decisions/auth-jwt-to-oauth2
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/dashboard-zh-memories-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/readme/dashboard-zh-memories-light.webp" />
+  <img alt="在仪表盘中浏览记忆" src="./assets/readme/dashboard-zh-memories-light.webp" width="100%" />
+</picture>
+
+## 可视化仪表盘
+
+仪表盘是一个**只监听本机回环地址**的本地服务，用来浏览记忆、编辑精要、回看主题时间线、管理搜索视图，支持中英文与明暗主题。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/dashboard-zh-overview-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/readme/dashboard-zh-overview-light.webp" />
+  <img alt="Kimi Memory 仪表盘" src="./assets/readme/dashboard-zh-overview-light.webp" width="100%" />
+</picture>
+
+```bash
+kimi-memory-vis                 # 独立启动
+kimi-memory-vis --port 59000    # 自定义端口；还支持 --no-open、--workspace
+```
+
+也可以让 Agent 直接调用 `open_memory_dashboard`；想让仪表盘随 MCP 服务器自动打开，设置 `KIMI_MEMORY_AUTO_VIS=1`（默认关闭，因为仪表盘会展示工作区记忆）。
+
+安全边界：
+
+- 所有 `/api/*` 读写都要 Bearer 鉴权，并校验 Host / Origin（防 DNS rebinding 与跨站请求）；
+- 令牌只通过 URL fragment 传给浏览器（不会进入请求日志），页面读取后立即转入 `sessionStorage` 并清除 fragment；
+- 令牌只保存在工作区私有运行文件（`0600`）中，供同工作区的其他 MCP 进程认证复用；
+- 按工作区单例运行：同一工作区的多个 MCP 进程只会有一个仪表盘实例、一个浏览器窗口。
+
+## 为什么不是向量数据库
+
+| | 向量库记忆 | 会话摘要记忆 | **Kimi Memory** |
+|---|---|---|---|
+| 存储形态 | embedding 黑盒 | 一段自动摘要 | 你自己的 Markdown 文件 |
+| 为什么召回它 | 相似度分数 | 无从解释 | 路径 + 标签 + 关键词 + 来源引用 |
+| 写入成本 | 需要 embedding 调用 | 需要 LLM 总结 | **零 token**：提炼是本地确定性规则，不调用 LLM |
+| 额外依赖 | 向量数据库 / 云服务 | 无 | 无（文件系统 + `node:sqlite`） |
+| 跨会话主题 | 不支持 | 不支持 | 主题线 |
+| 审计与纠错 | 很难 | 很难 | `git diff`、直接编辑、软删除可恢复 |
+
+对 coding agent 来说，最有价值的记忆通常是**精确的决策、明确的规则、已知的项目事实**——它们用“路径 + 标签 + 关键词 + 主题引用”检索，比语义相似度更确定、更可解释。所以我们把默认路径做得刻意轻量，同时保留可选的 embedding / LLM 插件位（见路线图）。
+
+完整的设计取舍见 [`docs/design-story.md`](./docs/design-story.md) 与 [`docs/0.agent-memory-market-research.md`](./docs/0.agent-memory-market-research.md)。
+
+## 工程保证
+
+记忆是要长期信任的东西，所以底座比功能更讲究：
+
+| 保证 | 做法 |
+|---|---|
+| **不丢写** | 唯一临时文件 + `fsync` + `rename` 原子落盘 |
+| **不打架** | 跨进程工作区锁：租约 + 心跳 + 陈旧持有者回收 |
+| **崩溃可恢复** | 写入日志（prepared / committed），启动时自动重放或回滚 |
+| **不覆盖你的修改** | 乐观并发：`expectedRevision` / `expectedContentHash`，冲突即拒绝 |
+| **删了还能反悔** | 软删除到 `trash/`，`restore_memory` 原样恢复（保留 id 与 revision） |
+| **索引坏了不慌** | Markdown 是真相源，`sync_workspace_index` 一键重建 |
+| **仪表盘不外泄** | 回环绑定 + Bearer + Host/Origin 校验 + 一次性 fragment 令牌 |
+| **可运维** | `--doctor` 体检、`--export-data` 导出、`--backup-data` 快照、`--prune-data` 清理 |
+
+## 安装与升级
+
+常规安装只需要首屏那两条命令。下面是升级、高级配置与排错。
 
 ### 升级
 
@@ -92,7 +226,7 @@ kimi-memory-setup --force
 
 `kimi-memory-setup` 会检测 `~/.kimi-code`，注入 `AGENTS.md` 记忆协议，并在 `mcp.json` 中注册 `kimi-memory` 服务器。旧版本安装过的 `memory-manage` Skill 目录会在升级时按 manifest 归属自动清理（用户修改过的会保留）。
 
-安装是可逆的：每一步都会先备份原文件，并把写入内容、安装前是否已存在、备份位置写入 `~/.kimi-code/memory-setup/manifest.json`；任一步失败都会整体回滚到安装前的状态。
+安装是**可逆的**：每一步都会先备份原文件，并把写入内容、安装前是否已存在、备份位置写入 `~/.kimi-code/memory-setup/manifest.json`；任一步失败都会整体回滚到安装前的状态。
 
 ```bash
 # 预览变更，不写入文件
@@ -112,10 +246,22 @@ npx -p kimi-code-memory-mcp-server kimi-memory-setup
 
 协议注入支持按项目启用：`kimi-memory-setup --scope workspace` 会把记忆协议写入当前项目目录的 `AGENTS.md`（可提交进版本库），而不影响机器上其他项目；`--scope workspace --undo` 只移除该项目的协议块。
 
-### 工作区数据维护（只操作当前目录对应的记忆库）
+从源码构建：
 
 ```bash
-# 体检：dry-run 迁移报告（缺 ID/legacy 引用/孤儿/损坏文件），不修改任何东西
+git clone https://github.com/Zehee/kimi-code-memory-mcp-server.git
+cd kimi-code-memory-mcp-server
+npm install
+npm run build
+```
+
+</details>
+
+<details>
+<summary>工作区数据维护（只操作当前目录对应的记忆库）</summary>
+
+```bash
+# 体检：dry-run 迁移报告（缺 ID / legacy 引用 / 孤儿 / 损坏文件），不修改任何东西
 kimi-memory-setup --doctor
 
 # 导出权威数据（memory/notes/essence/themes/searches/index）到目录
@@ -132,15 +278,6 @@ kimi-memory-setup --purge-derived-data
 ```
 
 破坏性维护命令都在工作区锁内执行；宿主拥有的 `wire.jsonl` 永远不会被触碰，报告中会列出残留数量。
-
-从源码构建：
-
-```bash
-git clone https://github.com/Zehee/kimi-code-memory-mcp-server.git
-cd kimi-code-memory-mcp-server
-npm install
-npm run build
-```
 
 </details>
 
@@ -198,21 +335,50 @@ npm run build
 
 </details>
 
-## 可视化仪表盘
+<details>
+<summary>手动安装 AGENTS.md 启动钩子</summary>
 
-仪表盘是一个仅监听本机回环地址的本地服务，默认**不会**自动启动。需要时设置 `KIMI_MEMORY_AUTO_VIS=1`（或 `true`）让 MCP 服务器随启动自动打开，也可独立运行：
+自动 setup 已包含这一步；仅手动安装时需要：
 
 ```bash
-kimi-memory-vis
+cp assets/user-agents.md ~/.kimi-code/AGENTS.md
 ```
 
-支持工作区精要编辑、记忆浏览、主题时间线、搜索视图管理和中英文切换。使用 `--port`、`--no-open` 或 `--workspace` 可自定义启动方式，也可让 Agent 调用 `open_memory_dashboard`（浏览器地址通过 URL fragment 携带一次性引导令牌，页面读取后立即转入 `sessionStorage` 并清除 fragment）。
+`assets/user-agents.md` 是记忆协议模板（`kimi-memory-setup` 会把它注入 `AGENTS.md` 的标记区块中）；仓库根目录的 `AGENTS.md` 是本仓库自身的开发约定，不要复制到用户目录。工具的意图说明与参数约定已写在各自描述里，不再需要单独的 Skill。请确保 MCP 服务器注册名为 `kimi-memory`，并保持 `AGENTS.md` 只包含记忆相关约定。
 
-仪表盘所有 `/api/*` 读写均要求 Bearer 认证，并校验 Host/Origin（防 DNS rebinding 与跨站请求）；令牌只保存在工作区私有运行文件（`0600`）中，供同工作区的其他 MCP 进程认证复用。升级安装后，旧版本遗留的无认证实例不会被复用。
-
-仪表盘按工作区单例运行：Kimi Code 为同一工作区启动多个 MCP 进程时，只有第一个进程绑定端口并打开浏览器窗口，其余进程自动复用已有实例（每次复用都会先做认证探测）；不同工作区各自拥有独立仪表盘。
+</details>
 
 ## 参考信息
+
+<details>
+<summary>工具、Prompts 与 Resources（24 个工具）</summary>
+
+| 工具 | 用途 |
+|------|------|
+| `remember` / `recall` / `delete` / `move` / `restore_memory` | 写入、读取、删除、移动、恢复记忆 |
+| `search` / `list` / `list_tags` | 搜索与列出记忆或标签 |
+| `organize_memories` / `rollback_essence` / `sync_workspace_index` | 提炼工作区精要、回滚精要、重建索引 |
+| `bootstrap_workspace` / `load_more_context` | 恢复工作区与更早的上下文 |
+| `get_current_workspace` | 查看当前工作区 ID、cwd 与存储路径 |
+| `search_context` / `load_turn_context` | 跨会话搜索、加载指定轮次 |
+| `tag_theme` / `trace_theme` / `list_themes` / `delete_theme` | 管理并追溯主题 |
+| `list_search_views` / `delete_search_view` | 管理保存的搜索视图 |
+| `refine_session_turns` | 生成轮次级摘要 |
+| `open_memory_dashboard` | 打开可视化仪表盘 |
+
+| Prompt | 用途 |
+|--------|------|
+| `memory-decision-check` | 修改文件前检查相关历史决策 |
+| `memory-theme-trace` | 追溯主题的跨会话演化 |
+| `memory-session-summary` | 总结当前会话并建议相关主题 |
+
+| Resource URI | 用途 |
+|--------------|------|
+| `memory://<folder>/<key>` | 读取一条 Markdown 记忆 |
+| `theme://<theme>` | 读取主题关联摘要 |
+| `essence://essence` | 读取工作区精要 |
+
+</details>
 
 <details>
 <summary>存储布局与环境变量</summary>
@@ -249,48 +415,39 @@ workspace-a1b2c3d4/
 
 </details>
 
-<details>
-<summary>工具、Prompts 与 Resources</summary>
+## FAQ
 
-| 工具 | 用途 |
-|------|------|
-| `remember` / `recall` / `delete` / `move` | 写入、读取、删除、移动记忆 |
-| `search` / `list` / `list_tags` | 搜索与列出记忆或标签 |
-| `organize_memories` / `sync_workspace_index` | 提炼工作区精要、重建索引 |
-| `bootstrap_workspace` / `load_more_context` | 恢复工作区与更早的上下文 |
-| `get_current_workspace` | 查看当前工作区 ID、cwd 与存储路径 |
-| `search_context` / `load_turn_context` | 跨会话搜索、加载指定轮次 |
-| `tag_theme` / `trace_theme` / `list_themes` / `delete_theme` | 管理并追溯主题 |
-| `list_search_views` / `delete_search_view` | 管理保存的搜索视图 |
-| `refine_session_turns` | 生成轮次级摘要 |
-| `open_memory_dashboard` | 打开可视化仪表盘 |
+**记忆存在哪里？会上传吗？**
+只存在本机 `~/.kimi-code-memory/<workspace-id>/`，不联网、不需要任何云服务。
 
-| Prompt | 用途 |
-|--------|------|
-| `memory-decision-check` | 修改文件前检查相关历史决策 |
-| `memory-theme-trace` | 追溯主题的跨会话演化 |
-| `memory-session-summary` | 总结当前会话并建议相关主题 |
+**需要向量库、embedding 或额外的 LLM 调用吗？**
+不需要。会话提炼是纯本地、确定性的规则，零 token 开销；检索走关键词 + 标签 + 主题引用。
 
-| Resource URI | 用途 |
-|--------------|------|
-| `memory://<folder>/<key>` | 读取一条 Markdown 记忆 |
-| `theme://<theme>` | 读取主题关联摘要 |
-| `essence://essence` | 读取工作区精要 |
+**多个项目会串记忆吗？**
+不会。每个工作区有独立的存储、索引和仪表盘实例。
 
-</details>
+**删除的记忆能找回吗？**
+能。`delete` 是软删除，条目进入 `trash/`，用 `restore_memory` 原样恢复，主题引用也会重新激活。
 
-<details>
-<summary>手动安装 AGENTS.md 启动钩子</summary>
+**我直接改了 `.md` 文件会怎样？**
+下次索引对账时会检测到外部修改并更新缓存；通过工具写入时还有 revision / contentHash 乐观并发保护，不会静默覆盖你的改动。
 
-自动 setup 已包含这一步；仅手动安装时需要：
+**卸载会留下什么？**
+`kimi-memory-setup --undo` 只移除本工具写入且未被修改的内容；`--purge-derived-data` 清理主题、搜索视图、精炼库、历史、回收站与运行文件，并报告未触碰的宿主会话文件数量。
 
-```bash
-cp assets/user-agents.md ~/.kimi-code/AGENTS.md
-```
+**只能配合 Kimi Code CLI 用吗？**
+跨会话上下文恢复依赖 Kimi Code 的 `wire.jsonl`，这部分是 Kimi 专属；但记忆本身是纯 Markdown，任何能读文本的模型都能直接使用。
 
-`assets/user-agents.md` 是记忆协议模板（`kimi-memory-setup` 会把它注入 `AGENTS.md` 的标记区块中）；仓库根目录的 `AGENTS.md` 是本仓库自身的开发约定，不要复制到用户目录。工具的意图说明与参数约定已写在各自描述里，不再需要单独的 Skill。请确保 MCP 服务器注册名为 `kimi-memory`，并保持 `AGENTS.md` 只包含记忆相关约定。
+## 路线图
 
-</details>
+- [x] 模块化源码结构、ESLint + Prettier
+- [x] 三层记忆 + 主题追溯 + 决策守卫
+- [x] 可视化仪表盘（鉴权、中英文、明暗主题）
+- [x] 上下文 / 主题工具的核心测试覆盖
+- [ ] 可选本地 embedding 搜索
+- [ ] 可选 LLM 精炼轮次
+- [ ] 可插拔 wire 格式适配器
+- [ ] 内存使用 benchmark
 
 ## 开发
 
@@ -305,9 +462,12 @@ npm test
 npm run build
 ```
 
+README 里的矢量素材由 `node scripts/readme-assets.mjs` 生成（logo、hero、特性卡、三层模型、主题时间线、终端示意），改文案后重新运行即可。
+
 贡献指南见 [`docs/CONTRIBUTING.zh-CN.md`](./docs/CONTRIBUTING.zh-CN.md)。
 
-## 项目结构
+<details>
+<summary>项目结构</summary>
 
 ```text
 src/
@@ -324,25 +484,18 @@ src/
 ├── prompts/               # MCP prompts
 ├── resources/             # MCP resources
 ├── vis/                   # 仪表盘：Hono API、自动启动、静态前端
-└── utils/                 # frontmatter、搜索、路径、校验等
+└── utils/                 # frontmatter、搜索、路径、校验、锁、journal 等
 ```
 
-## 路线图
-
-- [x] 模块化源码结构
-- [x] ESLint + Prettier
-- [x] 基础集成测试
-- [x] 上下文/主题工具核心测试覆盖
-- [ ] 可选本地 embedding 搜索
-- [ ] 可选 LLM 精炼轮次
-- [ ] 可插拔 wire 格式适配器
-- [ ] 内存使用 benchmark
+</details>
 
 ## 相关文档
 
+- [`docs/design-story.md`](./docs/design-story.md) —— 为什么不选向量库与图数据库，以及三层模型是怎么来的
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) —— 系统设计与数据流
 - [`docs/three-layer-memory-model.zh-CN.md`](./docs/three-layer-memory-model.zh-CN.md) —— 本服务器背后的记忆模型理论
 - [`docs/search-logic.zh-CN.md`](./docs/search-logic.zh-CN.md) —— `search` 与 `search_context` 的实现逻辑
+- [`docs/0.agent-memory-market-research.md`](./docs/0.agent-memory-market-research.md) —— 主流记忆系统调研与定位
 - [`docs/CONTRIBUTING.zh-CN.md`](./docs/CONTRIBUTING.zh-CN.md) —— 如何贡献
 
 ## 许可证

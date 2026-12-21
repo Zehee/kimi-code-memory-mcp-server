@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 364" width="980" height="364" role="img" aria-label="Kimi Memory session">
+  <defs>
+    <linearGradient id="term-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0f1322"/>
+      <stop offset="1" stop-color="#0a0d18"/>
+    </linearGradient>
+  </defs>
+  <rect width="980" height="364" rx="16" fill="url(#term-bg)" stroke="#232b47"/>
+  <rect x="1" y="1" width="978" height="46" rx="16" fill="#151a2d"/>
+  <rect x="1" y="30" width="978" height="17" fill="#151a2d"/>
+  <circle cx="28" cy="24" r="6" fill="#f87171"/>
+  <circle cx="50" cy="24" r="6" fill="#fbbf24"/>
+  <circle cx="72" cy="24" r="6" fill="#34d399"/>
+  <text x="490" y="29" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.5" fill="#8a94b8" text-anchor="middle">kimi — aurora-api</text>
+  <g>
+    <text x="34" y="74" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="15.5" fill="#7c87ad">›</text>
+    <text x="56" y="74" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="16" font-weight="600" fill="#f2f4fb">Why did we pick SQLite for the cache?</text>
+  </g>
+<g>
+    <rect x="56" y="89" width="349.2" height="26" rx="8" fill="#1b2440" stroke="#2b3762"/>
+    <text x="70" y="108" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="500" fill="#93c5fd">search  query=&quot;cache&quot; folder=&quot;memory&quot;</text>
+  </g>
+<g>
+    <rect x="56" y="123" width="409.9" height="26" rx="8" fill="#1b2440" stroke="#2b3762"/>
+    <text x="70" y="142" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="500" fill="#93c5fd">recall  memory/decisions/choose-sqlite-cache</text>
+  </g>
+<text x="56" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" fill="#c3cbe4">Because the project must run offline, the cache is small, and SQLite</text>
+<text x="56" y="210" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" fill="#c3cbe4">avoids another service. Source: memory/decisions/choose-sqlite-cache</text>
+<g>
+    <text x="34" y="244" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="15.5" fill="#7c87ad">›</text>
+    <text x="56" y="244" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="16" font-weight="600" fill="#f2f4fb">How did the auth design change afterwards?</text>
+  </g>
+<g>
+    <rect x="56" y="259" width="331.8" height="26" rx="8" fill="#1b2440" stroke="#2b3762"/>
+    <text x="70" y="278" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" font-weight="500" fill="#93c5fd">trace_theme  theme=&quot;auth-evolution&quot;</text>
+  </g>
+<text x="56" y="312" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" fill="#c3cbe4">The theme spans 3 sessions: JWT status quo → third-party login and audit → OAuth2 decision.</text>
+</svg>

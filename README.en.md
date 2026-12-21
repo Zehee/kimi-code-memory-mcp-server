@@ -1,22 +1,32 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg" />
-    <source media="(prefers-color-scheme: light)" srcset="./assets/banner-light.svg" />
-    <img alt="Kimi Memory" src="./assets/banner-light.svg" width="800" />
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/hero-en-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/readme/hero-en-light.svg" />
+    <img alt="Kimi Memory — long-term memory for Kimi Code CLI" src="./assets/readme/hero-en-light.svg" width="100%" />
   </picture>
 
-  **Cross-session long-term memory for Kimi Code CLI — Markdown-first, auditable, owned by you**
+  <p>
+    <a href="./README.md">中文</a> ·
+    <a href="#quickstart-in-30-seconds">Quickstart</a> ·
+    <a href="#real-session">Demo</a> ·
+    <a href="./docs/design-story.md">Design story</a> ·
+    <a href="./docs/ARCHITECTURE.md">Architecture</a> ·
+    <a href="https://github.com/Zehee/kimi-code-memory-mcp-server/issues">Issues</a>
+  </p>
 
-  [中文](./README.md) · [Docs](./docs/ARCHITECTURE.md) · [Demo](#demo) · [Issues](https://github.com/Zehee/kimi-code-memory-mcp-server/issues)
-
-  [![CI](https://github.com/Zehee/kimi-code-memory-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/Zehee/kimi-code-memory-mcp-server/actions/workflows/ci.yml)
-  [![npm version](https://img.shields.io/npm/v/kimi-code-memory-mcp-server.svg?color=brightgreen)](https://www.npmjs.com/package/kimi-code-memory-mcp-server)
-  [![npm downloads](https://img.shields.io/npm/dm/kimi-code-memory-mcp-server.svg)](https://www.npmjs.com/package/kimi-code-memory-mcp-server)
-  [![Node.js](https://img.shields.io/node/v/kimi-code-memory-mcp-server.svg)](https://nodejs.org/)
-  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+  <p>
+    <a href="https://github.com/Zehee/kimi-code-memory-mcp-server/actions/workflows/ci.yml"><img src="https://github.com/Zehee/kimi-code-memory-mcp-server/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+    <a href="https://www.npmjs.com/package/kimi-code-memory-mcp-server"><img src="https://img.shields.io/npm/v/kimi-code-memory-mcp-server.svg?color=brightgreen" alt="npm version" /></a>
+    <a href="https://github.com/Zehee/kimi-code-memory-mcp-server/stargazers"><img src="https://img.shields.io/github/stars/Zehee/kimi-code-memory-mcp-server?style=flat&label=stars" alt="GitHub stars" /></a>
+    <a href="https://www.npmjs.com/package/kimi-code-memory-mcp-server"><img src="https://img.shields.io/npm/dm/kimi-code-memory-mcp-server.svg" alt="npm downloads" /></a>
+    <a href="https://nodejs.org/"><img src="https://img.shields.io/node/v/kimi-code-memory-mcp-server.svg" alt="Node.js" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT" /></a>
+  </p>
 </div>
 
-A local stdio MCP server that gives [Kimi Code CLI](https://github.com/MoonshotAI/kimi-code) cross-session memory.
+**Every new session, your agent starts with amnesia.**
+
+Kimi Memory is a local stdio MCP server that gives [Kimi Code CLI](https://github.com/MoonshotAI/kimi-code) cross-session long-term memory: decisions, rules and knowledge accumulate automatically, and theme lines reconnect the story behind them — while every memory stays a **Markdown file on your own machine**, never a black-box database.
 
 ## Quickstart in 30 seconds
 
@@ -25,57 +35,182 @@ npm install -g kimi-code-memory-mcp-server
 kimi-memory-setup
 ```
 
-Restart `kimi web` and your agent gains cross-session memory: decisions, rules, and knowledge accumulate automatically and survive session switches. The memory dashboard also opens in your browser so you can see what the agent remembers. See [Install](#install) for more options.
+Restart `kimi web`. Done. On the first turn the agent calls `bootstrap_workspace` and restores this workspace's essence, memory index and recent conversation context — sessions stop resetting your context.
 
-## Demo
+> Requires Node.js ≥ 22.13 (uses the built-in `node:sqlite`, no native compilation).
+
+## Without memory vs with memory
+
+| Every day | With Kimi Memory |
+|---|---|
+| First message of a new session: "What project is this?" | The session starts with essence, memory index and recent context restored |
+| The same architecture decision gets discussed three times | Decisions, rules and knowledge are written once and cited with their source |
+| Three weeks later you explain everything again | Theme lines turn cross-session evolution into one timeline |
+| Memories sit in a vector store nobody can read | Every memory is a `.md` you can read, edit and `git diff` |
+| You step on the same rake twice | The decision guard checks past decisions first and stops on conflict |
+
+## Real session
 
 A real Kimi Code CLI session: the user asks for two cross-session summaries — the evolution of the MCP memory server, then the E2E testing tools. The agent recalls related memories and conversation turns across sessions and synthesizes structured answers.
 
 ![Kimi Memory MCP Server demo](https://github.com/user-attachments/assets/a8947676-1487-47ed-8e0c-8d15f8662618)
 
-How `kimi-memory` sees conversation history: vertical bars are turns on the timeline, thick horizontal lines are clusters, gray boxes are sessions, and colored brackets connect related turns across sessions into theme lines.
+## Core capabilities
 
-![Turns, clusters, sessions, and theme tracing over time](./assets/contextFlow.svg)
+Six capabilities, one goal: the agent remembers, finds it back, and can say where it came from.
 
-## Features
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/features-en-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/readme/features-en-light.svg" />
+  <img alt="Kimi Memory core capabilities" src="./assets/readme/features-en-light.svg" width="100%" />
+</picture>
 
-- **Markdown-first** — memories are readable, editable, and git-auditable instead of hidden in a black-box store.
-- **Structured long-term memory** — organize decisions, rules, knowledge, and references, then distill a workspace essence.
-- **Cross-session recovery** — read Kimi Code CLI's `wire.jsonl` directly to recover recent working context.
-- **Theme tracing** — reconnect related turns across sessions to reconstruct how designs and decisions evolved.
-- **Local and rebuildable** — Markdown is the source of truth and indexes are disposable; no external database or cloud service required.
-- **Visual dashboard** — starts automatically with the MCP server; browse memories, theme timelines, and recent decisions in Chinese or English.
+## Three-layer memory model
 
-## Usage
+Not all information deserves the same write and recall path. We split memory into three layers by access frequency and lifetime.
 
-Once configured, interact with your agent in natural language:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/layers-en-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/readme/layers-en-light.svg" />
+  <img alt="Three-layer memory model" src="./assets/readme/layers-en-light.svg" width="100%" />
+</picture>
+
+What it looks like on disk:
 
 ```text
-User: We decided to use SQLite for the cache layer. Remember this decision.
-Agent: [remember] Saves it to memory/decisions/
-
-User: Why did we choose SQLite?
-Agent: [search + recall] "Because the project needs to work offline without extra services..."
-
-User: How has the cache design evolved?
-Agent: [trace_theme] Brings together related discussions, decisions, and changes across sessions
+~/.kimi-code-memory/<workspace-id>/
+├── essence/essence.md      # Persistent cognition: workspace essence (≤15 KB recommended, last 10 versions kept)
+├── memory/                 # Durable knowledge base: Markdown is the source of truth
+│   ├── decisions/          #   architecture and product decisions
+│   ├── rules/              #   conventions and guardrails
+│   ├── knowledge/          #   project knowledge
+│   └── reference/          #   external references
+├── refined/refined.sqlite  # Context recall: turn-level summaries (derived, rebuildable)
+├── themes/                 # Theme lines: references only, no content copies
+├── searches/               # Saved search views
+├── trash/                  # Soft-deleted memories, restorable
+└── index.json              # Metadata cache, rebuildable at any time
 ```
 
-## Why Kimi Memory?
+## Theme tracing: remember the story, not just the conclusion
 
-### Remember how we got here, not just what happened recently
+Classic context management is **vertical**: when the window fills, old sessions are compacted and sink, and detail is lost. Real engineering work is **horizontal**: one topic is scattered across several sessions over several weeks.
 
-Traditional context management decays along a vertical timeline, while real work usually advances through several parallel themes. Theme tracing scans across past sessions and reconnects turns and memories that belong to the same theme. When you revisit the login module three weeks later, your agent can recover the original design, subsequent changes, and current conclusion instead of asking you to explain everything again.
+Theme tracing walks that timeline and reconnects the turns and memories that belong to the same theme.
 
-Read the [three-layer memory model](./docs/three-layer-memory-model.md) for the underlying design.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/trace-en-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/readme/trace-en-light.svg" />
+  <img alt="Theme tracing" src="./assets/readme/trace-en-light.svg" width="100%" />
+</picture>
 
-### Transparent memories, owned by you
+A real timeline in the dashboard (demo data): one theme spans three sessions, from "JWT cannot be revoked" to "move to OAuth2", with every turn and the memory it produced on the same line.
 
-Memories are judged and structured before being stored as Markdown + YAML frontmatter. You can read, edit, search, and `git diff` them directly, or use them with any LLM that reads text. See [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) for the architecture and design trade-offs.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/dashboard-en-timeline-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/readme/dashboard-en-timeline-light.webp" />
+  <img alt="Theme timeline" src="./assets/readme/dashboard-en-timeline-light.webp" width="100%" />
+</picture>
 
-## Install
+## Decision guard: ask history before you change code
 
-Node.js ≥ 22.13 is required (uses the built-in `node:sqlite`, with no native compilation). For a standard install, the two commands at the top are enough; upgrade and advanced configuration are retained below.
+The most valuable line of the injected protocol is the **decision guard**: before editing files, changing structure or adding dependencies, the agent queries the memory store and past conversations in parallel.
+
+<img alt="Kimi Memory session" src="./assets/readme/terminal-en.svg" width="100%" />
+
+- **Consistent hit** → cite the source (`> 来源：memory/decisions/xxx`) and continue;
+- **Conflicting hit** → stop, report the conflict, let you decide;
+- **No hit but important** → ask whether to record it as a new decision.
+
+## Memory is yours: Markdown first
+
+Every memory is judged and structured before it is written as Markdown with YAML frontmatter. Read it, edit it, search it, `git diff` it — or hand it to any model that reads text.
+
+```markdown
+---
+key: 'auth-jwt-to-oauth2'
+title: 'Move Auth from JWT to OAuth2'
+tags: [decision, auth, oauth2]
+createdAt: '2026-12-09T10:00:00.000Z'
+updatedAt: '2026-12-09T10:12:00.000Z'
+---
+
+# Move Auth from JWT to OAuth2
+
+## Decision
+Replace self-signed JWT with the OAuth2 authorization code flow plus short-lived sessions.
+
+## Rationale
+- Third-party login cannot be carried by JWT
+- Sessions can be revoked immediately
+- Auditing requires traceable token issuance
+
+> 来源：memory/decisions/auth-jwt-to-oauth2
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/dashboard-en-memories-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/readme/dashboard-en-memories-light.webp" />
+  <img alt="Browsing memories in the dashboard" src="./assets/readme/dashboard-en-memories-light.webp" width="100%" />
+</picture>
+
+## Visual dashboard
+
+The dashboard is a local service bound to the **loopback interface only**. Browse memories, edit the essence, replay theme timelines and manage search views, in Chinese or English, light or dark.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/readme/dashboard-en-overview-dark.webp" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/readme/dashboard-en-overview-light.webp" />
+  <img alt="Kimi Memory dashboard" src="./assets/readme/dashboard-en-overview-light.webp" width="100%" />
+</picture>
+
+```bash
+kimi-memory-vis                 # run it standalone
+kimi-memory-vis --port 59000    # custom port; --no-open and --workspace are supported too
+```
+
+Your agent can also call `open_memory_dashboard`. To have the dashboard open automatically with the MCP server, set `KIMI_MEMORY_AUTO_VIS=1` (off by default, because it exposes workspace memory).
+
+Security boundaries:
+
+- every `/api/*` read and write requires bearer authentication with Host/Origin validation (DNS-rebinding and cross-site protection);
+- the token reaches the browser only through the URL fragment (never in a request log); the page moves it into `sessionStorage` and strips the fragment immediately;
+- the token lives only in a per-workspace runtime file (`0600`) that sibling MCP processes use for authenticated reuse;
+- one instance per workspace: several MCP processes for the same workspace share a single dashboard and a single browser window.
+
+## Why not a vector database
+
+| | Vector-store memory | Session-summary memory | **Kimi Memory** |
+|---|---|---|---|
+| Storage | opaque embeddings | one auto-generated summary | your own Markdown files |
+| Why was this recalled? | a similarity score | no explanation | path + tags + keywords + source citation |
+| Write cost | embedding calls | LLM summarization | **zero tokens**: refinement is local and deterministic, no LLM call |
+| Extra dependencies | a vector store or cloud service | none | none (filesystem + `node:sqlite`) |
+| Cross-session themes | no | no | theme lines |
+| Audit and correction | hard | hard | `git diff`, direct edits, restorable soft delete |
+
+For a coding agent, the most valuable memories are usually **exact decisions, explicit rules and known project facts**. Retrieving those by path + tags + keywords + theme links is more deterministic and more explainable than semantic similarity. So the default path is deliberately lightweight, with optional embedding / LLM plugins left open (see the roadmap).
+
+The full trade-offs are in [`docs/design-story.md`](./docs/design-story.md) and [`docs/0.agent-memory-market-research.md`](./docs/0.agent-memory-market-research.md).
+
+## Engineering guarantees
+
+Memory has to be trusted for months, so the foundation matters more than the features:
+
+| Guarantee | How |
+|---|---|
+| **No lost writes** | unique temp file + `fsync` + `rename` |
+| **No write races** | cross-process workspace lock: lease + heartbeat + stale-owner reclaim |
+| **Crash recoverable** | write journal (prepared / committed) replayed or rolled back at startup |
+| **Never clobbers your edits** | optimistic concurrency via `expectedRevision` / `expectedContentHash` |
+| **Deletions are reversible** | soft delete into `trash/`, `restore_memory` brings it back with id and revision |
+| **A broken index is fine** | Markdown is the source of truth; `sync_workspace_index` rebuilds the cache |
+| **The dashboard stays private** | loopback bind + bearer + Host/Origin checks + one-shot fragment token |
+| **Operable** | `--doctor`, `--export-data`, `--backup-data`, `--prune-data` |
+
+## Install and upgrade
+
+A standard install is the two commands at the top. Below: upgrades, advanced configuration and troubleshooting.
 
 ### Upgrading
 
@@ -91,7 +226,7 @@ Restart `kimi web` or the CLI afterwards so the running MCP instance loads the n
 
 `kimi-memory-setup` detects `~/.kimi-code`, injects the `AGENTS.md` memory protocol, and registers the `kimi-memory` server in `mcp.json`. The legacy `memory-manage` skill directory installed by older versions is removed on upgrade when the manifest proves this tool owns it (user-modified copies are kept).
 
-The installation is reversible: every step backs up the original file first and records the written content, whether the target existed before, and the backup location in `~/.kimi-code/memory-setup/manifest.json`. If any step fails, the whole installation is rolled back to its previous state.
+The installation is **reversible**: every step backs up the original file first and records the written content, whether the target existed before, and the backup location in `~/.kimi-code/memory-setup/manifest.json`. If any step fails, the whole installation is rolled back to its previous state.
 
 ```bash
 # Preview changes without writing files
@@ -103,7 +238,7 @@ kimi-memory-setup --undo
 # Delete the installation backups
 kimi-memory-setup --purge-backups
 
-# Alternatively, run through npx without a global install
+# Run through npx without a global install
 npx -p kimi-code-memory-mcp-server kimi-memory-setup
 ```
 
@@ -111,7 +246,19 @@ If a target this tool would modify already contains content it does not own (for
 
 Protocol injection can be enabled per project: `kimi-memory-setup --scope workspace` writes the memory protocol into the current project's own `AGENTS.md` (committable to version control) without touching other projects; `--scope workspace --undo` removes only that block.
 
-### Workspace data maintenance (operates on the store of the current directory)
+Build from source:
+
+```bash
+git clone https://github.com/Zehee/kimi-code-memory-mcp-server.git
+cd kimi-code-memory-mcp-server
+npm install
+npm run build
+```
+
+</details>
+
+<details>
+<summary>Workspace data maintenance (operates on the store of the current directory)</summary>
 
 ```bash
 # Health check: dry-run migration report (missing ids, legacy refs, orphans,
@@ -133,15 +280,6 @@ kimi-memory-setup --purge-derived-data
 ```
 
 Destructive maintenance commands run under the workspace lock; the host-owned `wire.jsonl` files are never touched and their count appears in the reports.
-
-Build from source:
-
-```bash
-git clone https://github.com/Zehee/kimi-code-memory-mcp-server.git
-cd kimi-code-memory-mcp-server
-npm install
-npm run build
-```
 
 </details>
 
@@ -199,21 +337,50 @@ Keep the server name **`kimi-memory`**, because the injected rules call tools as
 
 </details>
 
-## Dashboard
+<details>
+<summary>Install the AGENTS.md startup hook manually</summary>
 
-The dashboard is a local service bound to the loopback interface only. It does **not** start automatically by default; set `KIMI_MEMORY_AUTO_VIS=1` (or `true`) to have the MCP server open it on startup, or run it independently:
+Automatic setup already performs this step. For a manual installation:
 
 ```bash
-kimi-memory-vis
+cp assets/user-agents.md ~/.kimi-code/AGENTS.md
 ```
 
-It supports workspace essence editing, memory browsing, theme timelines, search-view management, and Chinese/English switching. Customize startup with `--port`, `--no-open`, or `--workspace`, or ask your agent to call `open_memory_dashboard` (the browser URL carries a bootstrap token in the URL fragment; the page moves it into `sessionStorage` and strips the fragment immediately).
+`assets/user-agents.md` is the memory protocol template (it is what `kimi-memory-setup` injects into the marked block of `AGENTS.md`); the repository root `AGENTS.md` holds the development conventions of this repository and must not be copied into a user directory. Tool intent hints and parameter conventions live in each tool's description, so no separate skill is needed. Keep the MCP server name `kimi-memory` and keep `AGENTS.md` focused on memory-related conventions.
 
-Every `/api/*` route requires Bearer authentication with Host/Origin validation (DNS-rebinding and cross-site protection). The token is stored only in a per-workspace runtime file (`0600`) that sibling MCP processes use for authenticated reuse. Instances left behind by older unauthenticated versions are never reused.
-
-The dashboard is a per-workspace singleton: when Kimi Code spawns several MCP processes for the same workspace, only the first one binds a port and opens a browser window; the others reuse the running instance (each reuse is re-probed with authentication). Different workspaces get independent dashboards.
+</details>
 
 ## Reference
+
+<details>
+<summary>Tools, prompts and resources (24 tools)</summary>
+
+| Tool | Purpose |
+|------|---------|
+| `remember` / `recall` / `delete` / `move` / `restore_memory` | Write, read, delete, move and restore memories |
+| `search` / `list` / `list_tags` | Search and list memories or tags |
+| `organize_memories` / `rollback_essence` / `sync_workspace_index` | Distill the workspace essence, roll it back, rebuild the index |
+| `bootstrap_workspace` / `load_more_context` | Restore the workspace and earlier context |
+| `get_current_workspace` | Show the current workspace ID, cwd and store path |
+| `search_context` / `load_turn_context` | Search across sessions and load specific turns |
+| `tag_theme` / `trace_theme` / `list_themes` / `delete_theme` | Manage and trace themes |
+| `list_search_views` / `delete_search_view` | Manage saved search views |
+| `refine_session_turns` | Generate turn-level summaries |
+| `open_memory_dashboard` | Open the visual dashboard |
+
+| Prompt | Purpose |
+|--------|---------|
+| `memory-decision-check` | Check related decisions before changing files |
+| `memory-theme-trace` | Trace a theme's evolution across sessions |
+| `memory-session-summary` | Summarize the current session and suggest themes |
+
+| Resource URI | Purpose |
+|--------------|---------|
+| `memory://<folder>/<key>` | Read a Markdown memory |
+| `theme://<theme>` | Read a theme association summary |
+| `essence://essence` | Read the workspace essence |
+
+</details>
 
 <details>
 <summary>Storage layout and environment variables</summary>
@@ -250,48 +417,39 @@ Data boundary: the server does not open sensitive files such as `.env` or SSH pr
 
 </details>
 
-<details>
-<summary>Tools, prompts, and resources</summary>
+## FAQ
 
-| Tool | Purpose |
-|------|---------|
-| `remember` / `recall` / `delete` / `move` | Write, read, delete, or move memories |
-| `search` / `list` / `list_tags` | Search and list memories or tags |
-| `organize_memories` / `sync_workspace_index` | Distill workspace essence and rebuild the index |
-| `bootstrap_workspace` / `load_more_context` | Restore workspace and earlier context |
-| `get_current_workspace` | Show the current workspace ID, cwd, and store path |
-| `search_context` / `load_turn_context` | Search across sessions and load specific turns |
-| `tag_theme` / `trace_theme` / `list_themes` / `delete_theme` | Manage and trace themes |
-| `list_search_views` / `delete_search_view` | Manage saved search views |
-| `refine_session_turns` | Generate turn-level summaries |
-| `open_memory_dashboard` | Open the visual dashboard |
+**Where does memory live? Is anything uploaded?**
+Only on this machine, under `~/.kimi-code-memory/<workspace-id>/`. No network, no cloud service.
 
-| Prompt | Purpose |
-|--------|---------|
-| `memory-decision-check` | Check related decisions before changing files |
-| `memory-theme-trace` | Trace a theme's evolution across sessions |
-| `memory-session-summary` | Summarize the current session and suggest themes |
+**Do I need a vector store, embeddings or extra LLM calls?**
+No. Turn refinement is local and deterministic — zero token cost — and retrieval uses keywords, tags and theme references.
 
-| Resource URI | Purpose |
-|--------------|---------|
-| `memory://<folder>/<key>` | Read a Markdown memory |
-| `theme://<theme>` | Read a theme association summary |
-| `essence://essence` | Read the workspace essence |
+**Do multiple projects share memory?**
+No. Every workspace gets its own store, index and dashboard instance.
 
-</details>
+**Can I recover a deleted memory?**
+Yes. `delete` is a soft delete into `trash/`; `restore_memory` brings it back with its id and revision, and reactivates theme references.
 
-<details>
-<summary>Install the AGENTS.md startup hook manually</summary>
+**What happens if I edit a `.md` file by hand?**
+The next index reconciliation detects the external change and refreshes the cache. Tool writes are additionally protected by revision / contentHash optimistic concurrency, so your edits are never silently overwritten.
 
-Automatic setup already performs this step. For a manual installation:
+**What is left behind on uninstall?**
+`kimi-memory-setup --undo` removes only content this tool wrote and that was not changed afterwards; `--purge-derived-data` removes themes, search views, the refined store, history, trash and runtime files, and reports how many host session files were left untouched.
 
-```bash
-cp assets/user-agents.md ~/.kimi-code/AGENTS.md
-```
+**Does it only work with Kimi Code CLI?**
+Cross-session context recovery reads Kimi Code's `wire.jsonl`, so that part is Kimi-specific. The memories themselves are plain Markdown and usable by any model that reads text.
 
-`assets/user-agents.md` is the memory protocol template (it is what `kimi-memory-setup` injects into the marked block of `AGENTS.md`); the repository root `AGENTS.md` holds the development conventions of this repository and must not be copied into a user directory. Tool intent hints and parameter conventions live in each tool's description, so no separate skill is needed. Keep the MCP server name `kimi-memory` and keep `AGENTS.md` focused on memory-related conventions.
+## Roadmap
 
-</details>
+- [x] Modular source structure, ESLint + Prettier
+- [x] Three-layer memory, theme tracing, decision guard
+- [x] Visual dashboard (auth, Chinese/English, light/dark)
+- [x] Core test coverage for context and theme tools
+- [ ] Optional local embedding search
+- [ ] Optional LLM-based turn refinement
+- [ ] Pluggable wire format adapters
+- [ ] Memory usage benchmarks
 
 ## Development
 
@@ -306,9 +464,12 @@ npm test
 npm run build
 ```
 
+The vector assets in this README are generated by `node scripts/readme-assets.mjs` (logo, hero, feature grid, three-layer model, theme timeline, terminal mock). Re-run it after changing the copy.
+
 See [`docs/CONTRIBUTING.md`](./docs/CONTRIBUTING.md) for contribution guidelines.
 
-## Project Structure
+<details>
+<summary>Project structure</summary>
 
 ```text
 src/
@@ -325,25 +486,18 @@ src/
 ├── prompts/               # MCP prompts
 ├── resources/             # MCP resources
 ├── vis/                   # dashboard: Hono API, auto-start, static frontend
-└── utils/                 # frontmatter, search, paths, validation, ...
+└── utils/                 # frontmatter, search, paths, validation, lock, journal, ...
 ```
 
-## Roadmap
+</details>
 
-- [x] Modular source structure
-- [x] ESLint + Prettier
-- [x] Basic integration tests
-- [x] Core test coverage for context/theme tools
-- [ ] Optional local embedding search
-- [ ] Optional LLM-based turn refinement
-- [ ] Pluggable wire format adapters
-- [ ] Memory usage benchmarks
+## Related documents
 
-## Related Documents
-
+- [`docs/design-story.md`](./docs/design-story.md) — why not a vector or graph database, and where the three-layer model came from
 - [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — system design and data flow
 - [`docs/three-layer-memory-model.md`](./docs/three-layer-memory-model.md) — the theoretical memory model behind this server
 - [`docs/search-logic.md`](./docs/search-logic.md) — how `search` and `search_context` work
+- [`docs/0.agent-memory-market-research.md`](./docs/0.agent-memory-market-research.md) — survey of mainstream memory systems
 - [`docs/CONTRIBUTING.md`](./docs/CONTRIBUTING.md) — how to contribute
 
 ## License

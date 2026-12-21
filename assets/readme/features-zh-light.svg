@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 552" width="1200" height="552" role="img" aria-label="Kimi Memory features">
+  <g transform="translate(36, 36)">
+    <rect width="360" height="228" rx="18" fill="#ffffff" stroke="#e1e5f4"/>
+    <rect x="24" y="26" width="44" height="44" rx="12" fill="#6366f1" opacity="0.14"/>
+    <g transform="translate(34, 36)"><g fill="none" stroke="#6366f1" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 3.5h8.5L19 8v12.5H6z"/>
+        <path d="M14.5 3.5V8H19"/>
+        <path d="M9 12.5h7M9 16h4.5"/>
+      </g></g>
+    <text x="24" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="20.5" font-weight="700" fill="#0f1428">记忆就是 Markdown</text>
+    <text x="24" y="136.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">每条记忆都是带 frontmatter 的 .md 文件。</text>
+<text x="24" y="161.1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">可以读、可以改、可以 git diff，不锁在黑</text>
+<text x="24" y="186.2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">盒数据库里。</text>
+  </g>
+<g transform="translate(420, 36)">
+    <rect width="360" height="228" rx="18" fill="#ffffff" stroke="#e1e5f4"/>
+    <rect x="24" y="26" width="44" height="44" rx="12" fill="#8b5cf6" opacity="0.14"/>
+    <g transform="translate(34, 36)"><g fill="none" stroke="#8b5cf6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.5 21 8l-9 4.5L3 8z"/>
+        <path d="m3 12.5 9 4.5 9-4.5"/>
+        <path d="m3 17 9 4.5 9-4.5"/>
+      </g></g>
+    <text x="24" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="20.5" font-weight="700" fill="#0f1428">三层记忆模型</text>
+    <text x="24" y="136.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">精要层始终在线，知识库按需检索，近期上下</text>
+<text x="24" y="161.1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">文自动恢复——像人一样分层记忆，而不是一锅</text>
+<text x="24" y="186.2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">粥。</text>
+  </g>
+<g transform="translate(804, 36)">
+    <rect width="360" height="228" rx="18" fill="#ffffff" stroke="#e1e5f4"/>
+    <rect x="24" y="26" width="44" height="44" rx="12" fill="#22d3ee" opacity="0.14"/>
+    <g transform="translate(34, 36)"><g fill="none" stroke="#22d3ee" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="5" cy="18" r="2.2"/>
+        <circle cx="12" cy="11" r="2.2"/>
+        <circle cx="19" cy="5" r="2.2"/>
+        <path d="M6.6 16.4 10.4 12.6M13.6 9.4 17.4 6.6"/>
+      </g></g>
+    <text x="24" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="20.5" font-weight="700" fill="#0f1428">主题追溯</text>
+    <text x="24" y="136.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">把散落在多个会话里的相关轮次重新串成一条</text>
+<text x="24" y="161.1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">线。三周后回来，Agent 知道的是来龙去脉，</text>
+<text x="24" y="186.2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">而不只是最后一句。</text>
+  </g>
+<g transform="translate(36, 288)">
+    <rect width="360" height="228" rx="18" fill="#ffffff" stroke="#e1e5f4"/>
+    <rect x="24" y="26" width="44" height="44" rx="12" fill="#34d399" opacity="0.14"/>
+    <g transform="translate(34, 36)"><g fill="none" stroke="#34d399" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3 19.5 6v5.6c0 4.3-3 7.6-7.5 9.4-4.5-1.8-7.5-5.1-7.5-9.4V6z"/>
+        <path d="m8.8 12 2.4 2.4 4-4.8"/>
+      </g></g>
+    <text x="24" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="20.5" font-weight="700" fill="#0f1428">决策守卫</text>
+    <text x="24" y="136.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">改代码之前先查历史决策与规则。命中就引用</text>
+<text x="24" y="161.1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">来源，冲突就停下来问你，避免重复踩同一个</text>
+<text x="24" y="186.2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">坑。</text>
+  </g>
+<g transform="translate(420, 288)">
+    <rect width="360" height="228" rx="18" fill="#ffffff" stroke="#e1e5f4"/>
+    <rect x="24" y="26" width="44" height="44" rx="12" fill="#f59e0b" opacity="0.14"/>
+    <g transform="translate(34, 36)"><g fill="none" stroke="#f59e0b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="5" width="17" height="6" rx="2"/>
+        <rect x="3.5" y="13" width="17" height="6" rx="2"/>
+        <path d="M7 8h.01M7 16h.01"/>
+      </g></g>
+    <text x="24" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="20.5" font-weight="700" fill="#0f1428">本地优先，零依赖</text>
+    <text x="24" y="136.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">不需要向量库、图数据库或云服务。提炼是本</text>
+<text x="24" y="161.1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">地确定性规则，不调用 LLM，零 token 开销。</text>
+  </g>
+<g transform="translate(804, 288)">
+    <rect width="360" height="228" rx="18" fill="#ffffff" stroke="#e1e5f4"/>
+    <rect x="24" y="26" width="44" height="44" rx="12" fill="#f43f5e" opacity="0.14"/>
+    <g transform="translate(34, 36)"><g fill="none" stroke="#f43f5e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/>
+        <path d="M3.5 9h17"/>
+        <path d="M8 13v3M12 11.5V16M16 13.5V16"/>
+      </g></g>
+    <text x="24" y="108" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="20.5" font-weight="700" fill="#0f1428">可视化仪表盘</text>
+    <text x="24" y="136.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">浏览记忆、编辑精要、回看主题时间线。回环</text>
+<text x="24" y="161.1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">地址 + Bearer 鉴权，中英文与明暗主题随时</text>
+<text x="24" y="186.2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">切换。</text>
+  </g>
+</svg>

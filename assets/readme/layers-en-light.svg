@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 520" width="1160" height="520" role="img" aria-label="Three-layer memory model">
+  <text x="36" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="28" font-weight="700" fill="#0f1428">Three-layer memory model</text>
+  <text x="36" y="82" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="16" fill="#4d5878">Different kinds of information deserve different write and recall paths</text>
+  <g>
+    <rect x="36" y="104" width="1088" height="122" rx="18" fill="#ffffff" stroke="#e1e5f4"/>
+    <rect x="36" y="104" width="6" height="122" rx="3" fill="#8b5cf6"/>
+    <text x="70" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="23" font-weight="700" fill="#0f1428">Persistent cognition</text>
+    <rect x="70" y="164" width="88.7" height="26" rx="13" fill="#8b5cf6" opacity="0.16"/>
+    <text x="114.4" y="182" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="600" fill="#8b5cf6" text-anchor="middle">always on</text>
+    <text x="360" y="150.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">Workspace essence plus the injected protocol. Loaded at</text>
+<text x="360" y="174.8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">every session start, so the agent never has to remember</text>
+<text x="360" y="199.6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">who it is.</text>
+    <g>
+        <rect x="920.9" y="133.0" width="167.1" height="28" rx="8" fill="#f1f3fd" stroke="#e1e5f4"/>
+        <text x="1004.5" y="152.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="500" fill="#3c4670" text-anchor="middle">essence/essence.md</text>
+      </g>
+<g>
+        <rect x="993.5" y="169.0" width="94.5" height="28" rx="8" fill="#f1f3fd" stroke="#e1e5f4"/>
+        <text x="1040.7" y="188.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="500" fill="#3c4670" text-anchor="middle">AGENTS.md</text>
+      </g>
+  </g>
+<g>
+    <rect x="36" y="242" width="1088" height="122" rx="18" fill="#ffffff" stroke="#e1e5f4"/>
+    <rect x="36" y="242" width="6" height="122" rx="3" fill="#6366f1"/>
+    <text x="70" y="288" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="23" font-weight="700" fill="#0f1428">Durable knowledge base</text>
+    <rect x="70" y="302" width="145.1" height="26" rx="13" fill="#6366f1" opacity="0.16"/>
+    <text x="142.5" y="320" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="600" fill="#6366f1" text-anchor="middle">queried on demand</text>
+    <text x="394" y="288.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">Decisions, rules, knowledge and references in typed</text>
+<text x="394" y="312.8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">folders. Markdown is the source of truth; the index is a</text>
+<text x="394" y="337.6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">rebuildable cache.</text>
+    <g>
+        <rect x="929.0" y="253.0" width="159.0" height="28" rx="8" fill="#f1f3fd" stroke="#e1e5f4"/>
+        <text x="1008.5" y="272.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="500" fill="#3c4670" text-anchor="middle">memory/decisions/</text>
+      </g>
+<g>
+        <rect x="961.2" y="289.0" width="126.8" height="28" rx="8" fill="#f1f3fd" stroke="#e1e5f4"/>
+        <text x="1024.6" y="308.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="500" fill="#3c4670" text-anchor="middle">memory/rules/</text>
+      </g>
+<g>
+        <rect x="929.0" y="325.0" width="159.0" height="28" rx="8" fill="#f1f3fd" stroke="#e1e5f4"/>
+        <text x="1008.5" y="344.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="500" fill="#3c4670" text-anchor="middle">memory/knowledge/</text>
+      </g>
+  </g>
+<g>
+    <rect x="36" y="380" width="1088" height="122" rx="18" fill="#ffffff" stroke="#e1e5f4"/>
+    <rect x="36" y="380" width="6" height="122" rx="3" fill="#22d3ee"/>
+    <text x="70" y="426" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="23" font-weight="700" fill="#0f1428">Context keep &amp; recall</text>
+    <rect x="70" y="440" width="110.4" height="26" rx="13" fill="#22d3ee" opacity="0.16"/>
+    <text x="125.2" y="458" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="13" font-weight="600" fill="#22d3ee" text-anchor="middle">auto restore</text>
+    <text x="366" y="426.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">Reads the Kimi Code session event stream and refines it</text>
+<text x="366" y="450.8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">into turn summaries; theme lines reconnect fragments</text>
+<text x="366" y="475.6" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif" font-size="15.5" font-weight="400" fill="#4d5878" text-anchor="start">across sessions.</text>
+    <g>
+        <rect x="985.4" y="391.0" width="102.6" height="28" rx="8" fill="#f1f3fd" stroke="#e1e5f4"/>
+        <text x="1036.7" y="410.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="500" fill="#3c4670" text-anchor="middle">wire.jsonl</text>
+      </g>
+<g>
+        <rect x="888.7" y="427.0" width="199.3" height="28" rx="8" fill="#f1f3fd" stroke="#e1e5f4"/>
+        <text x="988.3" y="446.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="500" fill="#3c4670" text-anchor="middle">refined/refined.sqlite</text>
+      </g>
+<g>
+        <rect x="1009.6" y="463.0" width="78.4" height="28" rx="8" fill="#f1f3fd" stroke="#e1e5f4"/>
+        <text x="1048.8" y="482.0" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="13" font-weight="500" fill="#3c4670" text-anchor="middle">themes/</text>
+      </g>
+  </g>
+</svg>

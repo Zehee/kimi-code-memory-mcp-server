@@ -14,7 +14,7 @@
     "dist/",
     "docs/",
     "examples/",
-    "assets/",
+    "assets/user-agents.md",
     "AGENTS.md",
     "README.md",
     "README.en.md",
