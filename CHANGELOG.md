@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- redesign READMEs with a generated visual asset system ([a0d890e](https://github.com/Zehee/kimi-code-memory-mcp-server/commit/a0d890e49500b992f4915b7a63c8bceb405b3369))
+
 ## [0.7.1] - 2026-12-18
 
 ### Fixed
